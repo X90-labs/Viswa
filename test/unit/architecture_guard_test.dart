@@ -1,0 +1,264 @@
+import 'dart:io';
+
+import 'package:flutter_test/flutter_test.dart';
+
+List<File> _dartFiles(String root) =>
+    Directory(root)
+        .listSync(recursive: true)
+        .whereType<File>()
+        .where((File f) => f.path.endsWith('.dart'))
+        .toList()
+      ..sort((File a, File b) => a.path.compareTo(b.path));
+
+String _rel(File f) => f.path.replaceAll('\\', '/');
+
+class _Mode {
+  _Mode.code() : quote = null, raw = false, triple = false;
+  _Mode.string(this.quote, {required this.raw, required this.triple});
+
+  final String? quote;
+  final bool raw;
+  final bool triple;
+  int depth = 0;
+
+  bool get isCode => quote == null;
+}
+
+List<int> dartCommentLines(String source) {
+  final List<int> lines = <int>[];
+  final List<_Mode> stack = <_Mode>[_Mode.code()];
+  int line = 1;
+  int i = 0;
+  bool startsAt(String token) => source.startsWith(token, i);
+
+  while (i < source.length) {
+    final String c = source[i];
+    final _Mode mode = stack.last;
+    if (c == '\n') line++;
+
+    if (mode.isCode) {
+      if (startsAt('//') || startsAt('/*')) {
+        lines.add(line);
+        if (startsAt('//')) {
+          while (i < source.length && source[i] != '\n') {
+            i++;
+          }
+          continue;
+        }
+        final int end = source.indexOf('*/', i + 2);
+        final int stop = end < 0 ? source.length : end + 2;
+        line += '\n'.allMatches(source.substring(i, stop)).length;
+        i = stop;
+        continue;
+      }
+      if (c == '"' || c == "'") {
+        final bool raw =
+            i > 0 &&
+            source[i - 1] == 'r' &&
+            (i < 2 || !RegExp(r'[A-Za-z0-9_$]').hasMatch(source[i - 2]));
+        final bool triple = startsAt(c * 3);
+        stack.add(_Mode.string(c, raw: raw, triple: triple));
+        i += triple ? 3 : 1;
+        continue;
+      }
+      if (c == '{') {
+        mode.depth++;
+      } else if (c == '}') {
+        if (mode.depth == 0 && stack.length > 1) {
+          stack.removeLast();
+          i++;
+          continue;
+        }
+        mode.depth--;
+      }
+      i++;
+      continue;
+    }
+
+    if (!mode.raw && c == r'\') {
+      if (i + 1 < source.length && source[i + 1] == '\n') line++;
+      i += 2;
+      continue;
+    }
+    if (!mode.raw && startsAt(r'${')) {
+      stack.add(_Mode.code());
+      i += 2;
+      continue;
+    }
+    final String closing = mode.triple ? mode.quote! * 3 : mode.quote!;
+    if (startsAt(closing)) {
+      stack.removeLast();
+      i += closing.length;
+      continue;
+    }
+    i++;
+  }
+  return lines;
+}
+
+List<int> hashCommentLines(String source) {
+  final List<int> lines = <int>[];
+  final List<String> all = source.split('\n');
+  for (int n = 0; n < all.length; n++) {
+    String? quote;
+    final String text = all[n];
+    for (int i = 0; i < text.length; i++) {
+      final String c = text[i];
+      if (quote != null) {
+        if (c == r'\') {
+          i++;
+        } else if (c == quote) {
+          quote = null;
+        }
+        continue;
+      }
+      if (c == '"' || c == "'") {
+        quote = c;
+      } else if (c == '#') {
+        lines.add(n + 1);
+        break;
+      }
+    }
+  }
+  return lines;
+}
+
+void main() {
+  group('pemindai komentar', () {
+    test('mendeteksi komentar baris, blok, dan dokumentasi', () {
+      expect(dartCommentLines('int a = 1;\n// catatan\nint b = 2;'), <int>[2]);
+      expect(dartCommentLines('/// dok\nclass A {}'), <int>[1]);
+      expect(dartCommentLines('int a = 1; /* x\n y */ int b;\nint c; // z'), <int>[1, 3]);
+    });
+
+    test('mengabaikan // di dalam string, interpolasi, dan string raw', () {
+      expect(dartCommentLines("const u = 'https://contoh.id';"), isEmpty);
+      expect(dartCommentLines('const u = "a//b";'), isEmpty);
+      expect(dartCommentLines("final s = 'x\${a ? '//' : 'b'}y';"), isEmpty);
+      expect(dartCommentLines("final s = r'C:\\\\';\nfinal t = '//';"), isEmpty);
+      expect(dartCommentLines("final s = '''\n// bukan komentar\n''';"), isEmpty);
+      expect(dartCommentLines("final s = 'a\\'//';"), isEmpty);
+      expect(dartCommentLines("final m = {'a': 1}; // ya"), <int>[1]);
+    });
+
+    test('mendeteksi # di Python dan YAML di luar string', () {
+      expect(hashCommentLines('x = 1\n# komentar\ny = "#a"'), <int>[2]);
+      expect(hashCommentLines("color: '#FFF'"), isEmpty);
+      expect(hashCommentLines('key: value  # catatan'), <int>[1]);
+    });
+  });
+
+  test('tidak ada komentar di kode Dart (lib, test, tool, integration_test)', () {
+    final List<String> offenders = <String>[];
+    for (final String root in <String>['lib', 'test', 'tool', 'integration_test']) {
+      if (!Directory(root).existsSync()) continue;
+      for (final File file in _dartFiles(root)) {
+        final List<int> lines = dartCommentLines(file.readAsStringSync());
+        if (lines.isNotEmpty) offenders.add('${_rel(file)}:${lines.join(',')}');
+      }
+    }
+    expect(offenders, isEmpty);
+  });
+
+  test('tidak ada komentar di skrip Python dan konfigurasi YAML proyek', () {
+    final List<File> files = <File>[
+      ...Directory('tool').listSync().whereType<File>().where((File f) => f.path.endsWith('.py')),
+      File('pubspec.yaml'),
+      File('analysis_options.yaml'),
+    ];
+    final List<String> offenders = <String>[];
+    for (final File file in files) {
+      final List<int> lines = hashCommentLines(file.readAsStringSync());
+      if (lines.isNotEmpty) offenders.add('${_rel(file)}:${lines.join(',')}');
+    }
+    expect(offenders, isEmpty);
+  });
+
+  test('warna mentah hanya didefinisikan di lib/core/design', () {
+    final RegExp raw = RegExp(
+      r'(?<![A-Za-z_])(Color\(0x|Color\.fromARGB|Color\.fromRGBO|Colors\.(?!transparent\b)[a-z])',
+    );
+    final List<String> offenders = <String>[
+      for (final File file in _dartFiles('lib'))
+        if (!_rel(file).startsWith('lib/core/design/') && raw.hasMatch(file.readAsStringSync()))
+          _rel(file),
+    ];
+    expect(offenders, isEmpty);
+  });
+
+  test('tidak ada WebView, iframe, PhET, atau simulasi daring', () {
+    final RegExp banned = RegExp(
+      r'webview|iframe|phet|colorado\.edu|html_widget|url_launcher',
+      caseSensitive: false,
+    );
+    final List<String> offenders = <String>[
+      for (final File file in <File>[..._dartFiles('lib'), File('pubspec.yaml')])
+        if (banned.hasMatch(file.readAsStringSync())) _rel(file),
+    ];
+    expect(offenders, isEmpty);
+  });
+
+  test('tidak ada akses jaringan atau URL di kode aplikasi', () {
+    final RegExp network = RegExp(
+      r'https?://|dart:io|HttpClient|package:http/|package:dio/|Socket\b',
+    );
+    final List<String> offenders = <String>[
+      for (final File file in _dartFiles('lib'))
+        if (network.hasMatch(file.readAsStringSync())) _rel(file),
+    ];
+    expect(offenders, isEmpty);
+  });
+
+  test('dependensi runtime hanya yang disetujui (offline)', () {
+    final List<String> lines = File('pubspec.yaml').readAsLinesSync();
+    final int start = lines.indexOf('dependencies:');
+    final int end = lines.indexOf('dev_dependencies:');
+    expect(start, greaterThanOrEqualTo(0));
+    expect(end, greaterThan(start));
+    final Set<String> names = <String>{
+      for (final String l in lines.sublist(start + 1, end))
+        if (RegExp(r'^  [a-z_]+:').hasMatch(l)) l.trim().split(':').first,
+    };
+    expect(names, <String>{'flutter', 'flutter_localizations', 'flutter_soloud'});
+  });
+
+  test('lapisan domain dan fisika murni Dart tanpa Flutter', () {
+    final List<File> pure = <File>[
+      for (final Directory d
+          in Directory('lib/features')
+              .listSync(recursive: true)
+              .whereType<Directory>()
+              .where((Directory d) => d.path.endsWith('/domain') || d.path.endsWith('/physics')))
+        ..._dartFiles(d.path),
+    ];
+    expect(pure, isNotEmpty);
+    final RegExp ui = RegExp(
+      r"import 'package:flutter/|import 'dart:ui'|import 'package:flutter_soloud",
+    );
+    final List<String> offenders = <String>[
+      for (final File file in pure)
+        if (ui.hasMatch(file.readAsStringSync())) _rel(file),
+    ];
+    expect(offenders, isEmpty);
+  });
+
+  test('tidak ada print di kode aplikasi', () {
+    final List<String> offenders = <String>[
+      for (final File file in _dartFiles('lib'))
+        if (RegExp(r'(?<![A-Za-z_])print\(').hasMatch(file.readAsStringSync())) _rel(file),
+    ];
+    expect(offenders, isEmpty);
+  });
+
+  test('tidak ada penyimpanan jawaban, akun, atau skor', () {
+    final RegExp banned = RegExp(
+      r'shared_preferences|sqflite|hive|firebase|SharedPreferences|leaderboard',
+      caseSensitive: false,
+    );
+    final List<String> offenders = <String>[
+      for (final File file in <File>[..._dartFiles('lib'), File('pubspec.yaml')])
+        if (banned.hasMatch(file.readAsStringSync())) _rel(file),
+    ];
+    expect(offenders, isEmpty);
+  });
+}

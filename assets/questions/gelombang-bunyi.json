@@ -1,0 +1,224 @@
+{
+  "schemaVersion": 1,
+  "id": "gelombang-bunyi",
+  "title": "Gelombang Bunyi",
+  "description": "Sifat dasar bunyi: jenis gelombang, medium, cepat rambat, gema, dan pemantulan.",
+  "questions": [
+    {
+      "id": "gb-001",
+      "type": "single_choice",
+      "topic": "jenis gelombang",
+      "difficulty": "easy",
+      "text": "Gelombang bunyi di udara termasuk gelombang…",
+      "options": [
+        {
+          "id": "a",
+          "text": "longitudinal, karena partikel udara bergetar sejajar arah rambat"
+        },
+        {
+          "id": "b",
+          "text": "transversal, karena partikel udara bergetar tegak lurus arah rambat"
+        },
+        {
+          "id": "c",
+          "text": "elektromagnetik, karena dapat merambat di ruang hampa"
+        },
+        {
+          "id": "d",
+          "text": "permukaan, karena hanya merambat di batas dua medium"
+        }
+      ],
+      "correctOptionId": "a",
+      "explanation": "Pada gelombang bunyi, partikel udara bergetar searah dengan arah rambat gelombang sehingga terbentuk rapatan dan renggangan. Itu ciri gelombang longitudinal."
+    },
+    {
+      "id": "gb-002",
+      "type": "single_choice",
+      "topic": "medium",
+      "difficulty": "easy",
+      "text": "Mengapa bunyi tidak dapat merambat melalui ruang hampa?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Karena bunyi terlalu lemah di ruang hampa"
+        },
+        {
+          "id": "b",
+          "text": "Karena ruang hampa menyerap seluruh energi bunyi"
+        },
+        {
+          "id": "c",
+          "text": "Karena frekuensi bunyi berubah menjadi nol di ruang hampa"
+        },
+        {
+          "id": "d",
+          "text": "Karena bunyi membutuhkan medium zat agar partikel dapat meneruskan getaran"
+        }
+      ],
+      "correctOptionId": "d",
+      "explanation": "Bunyi adalah gelombang mekanik: getaran dirambatkan dari partikel ke partikel. Di ruang hampa tidak ada partikel yang meneruskan getaran."
+    },
+    {
+      "id": "gb-003",
+      "type": "single_choice",
+      "topic": "cepat rambat",
+      "difficulty": "easy",
+      "text": "Cepat rambat bunyi di udara pada suhu sekitar 20 °C adalah sekitar…",
+      "options": [
+        {
+          "id": "a",
+          "text": "3 × 10⁸ m/s"
+        },
+        {
+          "id": "b",
+          "text": "34,3 m/s"
+        },
+        {
+          "id": "c",
+          "text": "343 m/s"
+        },
+        {
+          "id": "d",
+          "text": "1.480 m/s"
+        }
+      ],
+      "correctOptionId": "c",
+      "explanation": "Di udara sekitar 20 °C cepat rambat bunyi ±343 m/s. Nilai 3 × 10⁸ m/s adalah kecepatan cahaya, dan sekitar 1.480 m/s adalah cepat rambat bunyi di air."
+    },
+    {
+      "id": "gb-004",
+      "type": "single_choice",
+      "topic": "medium",
+      "difficulty": "medium",
+      "text": "Urutan medium dari cepat rambat bunyi terbesar ke terkecil pada kondisi umum adalah…",
+      "options": [
+        {
+          "id": "a",
+          "text": "udara, air, baja"
+        },
+        {
+          "id": "b",
+          "text": "baja, air, udara"
+        },
+        {
+          "id": "c",
+          "text": "air, baja, udara"
+        },
+        {
+          "id": "d",
+          "text": "udara, baja, air"
+        }
+      ],
+      "correctOptionId": "b",
+      "explanation": "Bunyi merambat paling cepat di zat padat (baja lebih dari 5.000 m/s), lalu zat cair (air ±1.480 m/s), dan paling lambat di gas (udara ±343 m/s)."
+    },
+    {
+      "id": "gb-005",
+      "type": "single_choice",
+      "topic": "rapatan dan renggangan",
+      "difficulty": "medium",
+      "text": "Pada gelombang bunyi, daerah tempat partikel udara paling rapat disebut…",
+      "options": [
+        {
+          "id": "a",
+          "text": "kompresi (rapatan), dengan tekanan di atas tekanan setimbang"
+        },
+        {
+          "id": "b",
+          "text": "rarefaksi (renggangan), dengan tekanan di atas tekanan setimbang"
+        },
+        {
+          "id": "c",
+          "text": "lembah, dengan tekanan di bawah tekanan setimbang"
+        },
+        {
+          "id": "d",
+          "text": "bukit, dengan tekanan di bawah tekanan setimbang"
+        }
+      ],
+      "correctOptionId": "a",
+      "explanation": "Daerah rapat disebut kompresi dan tekanannya lebih tinggi dari tekanan setimbang. Daerah renggang disebut rarefaksi dengan tekanan lebih rendah. Bukit dan lembah adalah istilah gelombang transversal."
+    },
+    {
+      "id": "gb-006",
+      "type": "single_choice",
+      "topic": "cepat rambat",
+      "difficulty": "medium",
+      "text": "Suatu bunyi menempuh jarak 686 m dalam 2 sekon di udara. Cepat rambat bunyi tersebut adalah…",
+      "options": [
+        {
+          "id": "a",
+          "text": "172 m/s"
+        },
+        {
+          "id": "b",
+          "text": "686 m/s"
+        },
+        {
+          "id": "c",
+          "text": "1.372 m/s"
+        },
+        {
+          "id": "d",
+          "text": "343 m/s"
+        }
+      ],
+      "correctOptionId": "d",
+      "explanation": "v = s / t = 686 m / 2 s = 343 m/s."
+    },
+    {
+      "id": "gb-007",
+      "type": "single_choice",
+      "topic": "gema",
+      "difficulty": "medium",
+      "text": "Seseorang berteriak di depan tebing dan mendengar gema 3 sekon kemudian. Jika cepat rambat bunyi 340 m/s, jarak tebing dari orang itu adalah…",
+      "options": [
+        {
+          "id": "a",
+          "text": "1.020 m"
+        },
+        {
+          "id": "b",
+          "text": "340 m"
+        },
+        {
+          "id": "c",
+          "text": "510 m"
+        },
+        {
+          "id": "d",
+          "text": "255 m"
+        }
+      ],
+      "correctOptionId": "c",
+      "explanation": "Bunyi menempuh jarak pergi-pulang, yaitu 2d. 2d = v · t = 340 × 3 = 1.020 m, sehingga d = 510 m."
+    },
+    {
+      "id": "gb-008",
+      "type": "single_choice",
+      "topic": "pemantulan",
+      "difficulty": "hard",
+      "text": "Pada mode Reflection, bunyi mengenai dinding dengan sudut datang 30° terhadap garis normal. Berapa sudut pantulnya?",
+      "options": [
+        {
+          "id": "a",
+          "text": "60°"
+        },
+        {
+          "id": "b",
+          "text": "30°"
+        },
+        {
+          "id": "c",
+          "text": "15°"
+        },
+        {
+          "id": "d",
+          "text": "90°"
+        }
+      ],
+      "correctOptionId": "b",
+      "explanation": "Hukum pemantulan: sudut datang sama dengan sudut pantul, keduanya diukur terhadap garis normal. Jadi sudut pantul = 30°. Nilai 60° muncul bila sudut diukur terhadap permukaan dinding, bukan terhadap garis normal."
+    }
+  ]
+}

@@ -1,0 +1,278 @@
+{
+  "schemaVersion": 1,
+  "id": "frekuensi-amplitudo",
+  "title": "Frekuensi dan Amplitudo",
+  "description": "Latihan memahami frekuensi, periode, amplitudo, dan tinggi nada.",
+  "questions": [
+    {
+      "id": "fa-001",
+      "type": "single_choice",
+      "topic": "frekuensi",
+      "difficulty": "easy",
+      "text": "Frekuensi adalah…",
+      "options": [
+        {
+          "id": "a",
+          "text": "jarak antara dua puncak berurutan"
+        },
+        {
+          "id": "b",
+          "text": "jumlah getaran (siklus) tiap sekon"
+        },
+        {
+          "id": "c",
+          "text": "simpangan terbesar dari titik setimbang"
+        },
+        {
+          "id": "d",
+          "text": "waktu yang dibutuhkan untuk satu getaran"
+        }
+      ],
+      "correctOptionId": "b",
+      "explanation": "Frekuensi menyatakan banyaknya getaran tiap sekon dengan satuan hertz (Hz). Jarak dua puncak adalah panjang gelombang, simpangan terbesar adalah amplitudo, dan waktu satu getaran adalah periode."
+    },
+    {
+      "id": "fa-002",
+      "type": "single_choice",
+      "topic": "periode",
+      "difficulty": "easy",
+      "text": "Sebuah sumber bunyi berfrekuensi 200 Hz. Periode getarannya adalah…",
+      "options": [
+        {
+          "id": "a",
+          "text": "0,005 s"
+        },
+        {
+          "id": "b",
+          "text": "0,05 s"
+        },
+        {
+          "id": "c",
+          "text": "5 s"
+        },
+        {
+          "id": "d",
+          "text": "200 s"
+        }
+      ],
+      "correctOptionId": "a",
+      "explanation": "T = 1 / f = 1 / 200 Hz = 0,005 s atau 5 ms."
+    },
+    {
+      "id": "fa-003",
+      "type": "single_choice",
+      "topic": "nada",
+      "difficulty": "easy",
+      "text": "Jika frekuensi sumber bunyi dinaikkan, nada yang terdengar menjadi…",
+      "options": [
+        {
+          "id": "a",
+          "text": "lebih rendah"
+        },
+        {
+          "id": "b",
+          "text": "lebih keras"
+        },
+        {
+          "id": "c",
+          "text": "lebih lemah"
+        },
+        {
+          "id": "d",
+          "text": "lebih tinggi"
+        }
+      ],
+      "correctOptionId": "d",
+      "explanation": "Tinggi rendah nada ditentukan oleh frekuensi. Frekuensi lebih tinggi menghasilkan nada lebih tinggi. Kenyaringan terutama berkaitan dengan amplitudo."
+    },
+    {
+      "id": "fa-004",
+      "type": "single_choice",
+      "topic": "amplitudo",
+      "difficulty": "easy",
+      "text": "Pada model gelombang, amplitudo yang lebih besar berarti…",
+      "options": [
+        {
+          "id": "a",
+          "text": "puncak gelombang lebih rapat"
+        },
+        {
+          "id": "b",
+          "text": "periode lebih panjang"
+        },
+        {
+          "id": "c",
+          "text": "simpangan maksimum gelombang lebih besar"
+        },
+        {
+          "id": "d",
+          "text": "cepat rambat lebih besar"
+        }
+      ],
+      "correctOptionId": "c",
+      "explanation": "Amplitudo adalah simpangan maksimum dari titik setimbang. Amplitudo lebih besar berarti energi gelombang lebih besar, tanpa mengubah frekuensi, periode, maupun cepat rambat."
+    },
+    {
+      "id": "fa-005",
+      "type": "single_choice",
+      "topic": "periode",
+      "difficulty": "medium",
+      "text": "Suatu getaran memiliki periode 2,5 ms. Frekuensinya adalah…",
+      "options": [
+        {
+          "id": "a",
+          "text": "40 Hz"
+        },
+        {
+          "id": "b",
+          "text": "400 Hz"
+        },
+        {
+          "id": "c",
+          "text": "250 Hz"
+        },
+        {
+          "id": "d",
+          "text": "2.500 Hz"
+        }
+      ],
+      "correctOptionId": "b",
+      "explanation": "f = 1 / T = 1 / 0,0025 s = 400 Hz."
+    },
+    {
+      "id": "fa-006",
+      "type": "single_choice",
+      "topic": "frekuensi",
+      "difficulty": "medium",
+      "text": "Garpu tala bergetar 1.320 kali dalam 3 sekon. Frekuensinya adalah…",
+      "options": [
+        {
+          "id": "a",
+          "text": "440 Hz"
+        },
+        {
+          "id": "b",
+          "text": "3.960 Hz"
+        },
+        {
+          "id": "c",
+          "text": "1.320 Hz"
+        },
+        {
+          "id": "d",
+          "text": "0,0023 Hz"
+        }
+      ],
+      "correctOptionId": "a",
+      "explanation": "f = n / t = 1.320 / 3 s = 440 Hz."
+    },
+    {
+      "id": "fa-007",
+      "type": "single_choice",
+      "topic": "cepat rambat",
+      "difficulty": "medium",
+      "text": "Pada mode Intro, frekuensi dinaikkan dari 440 Hz menjadi 880 Hz di medium yang sama (udara). Besaran yang tidak berubah adalah…",
+      "options": [
+        {
+          "id": "a",
+          "text": "periode"
+        },
+        {
+          "id": "b",
+          "text": "panjang gelombang"
+        },
+        {
+          "id": "c",
+          "text": "jarak antar puncak"
+        },
+        {
+          "id": "d",
+          "text": "cepat rambat"
+        }
+      ],
+      "correctOptionId": "d",
+      "explanation": "Cepat rambat ditentukan oleh medium, bukan oleh frekuensi sumber. Frekuensi dua kali lipat membuat periode dan panjang gelombang menjadi setengahnya, sedangkan cepat rambat tetap 343 m/s."
+    },
+    {
+      "id": "fa-008",
+      "type": "single_choice",
+      "topic": "nada",
+      "difficulty": "medium",
+      "text": "Seorang siswa memperbesar amplitudo suatu nada murni tanpa mengubah frekuensinya. Apa yang tetap sama?",
+      "options": [
+        {
+          "id": "a",
+          "text": "kenyaringan"
+        },
+        {
+          "id": "b",
+          "text": "energi gelombang"
+        },
+        {
+          "id": "c",
+          "text": "tinggi nada"
+        },
+        {
+          "id": "d",
+          "text": "simpangan maksimum"
+        }
+      ],
+      "correctOptionId": "c",
+      "explanation": "Tinggi nada ditentukan oleh frekuensi. Amplitudo yang lebih besar menambah simpangan, energi, dan kenyaringan, tetapi nadanya tetap."
+    },
+    {
+      "id": "fa-009",
+      "type": "single_choice",
+      "topic": "rentang pendengaran",
+      "difficulty": "hard",
+      "text": "Rentang frekuensi bunyi yang dapat didengar manusia pada umumnya adalah…",
+      "options": [
+        {
+          "id": "a",
+          "text": "2 Hz sampai 2.000 Hz"
+        },
+        {
+          "id": "b",
+          "text": "20 Hz sampai 20.000 Hz"
+        },
+        {
+          "id": "c",
+          "text": "200 Hz sampai 200.000 Hz"
+        },
+        {
+          "id": "d",
+          "text": "0 Hz sampai 100 Hz"
+        }
+      ],
+      "correctOptionId": "b",
+      "explanation": "Telinga manusia umumnya mendengar 20 Hz sampai 20.000 Hz. Di bawahnya disebut infrasonik dan di atasnya ultrasonik. Simulasi VISWA memakai 100 sampai 2000 Hz, yaitu sebagian dari rentang itu."
+    },
+    {
+      "id": "fa-010",
+      "type": "single_choice",
+      "topic": "hubungan f, T, dan λ",
+      "difficulty": "hard",
+      "text": "Frekuensi sumber diubah dari 500 Hz menjadi 250 Hz pada medium yang sama. Perubahan yang benar adalah…",
+      "options": [
+        {
+          "id": "a",
+          "text": "periode menjadi 2 kali dan panjang gelombang menjadi 2 kali"
+        },
+        {
+          "id": "b",
+          "text": "periode menjadi ½ kali dan panjang gelombang menjadi ½ kali"
+        },
+        {
+          "id": "c",
+          "text": "periode menjadi 2 kali dan panjang gelombang menjadi ½ kali"
+        },
+        {
+          "id": "d",
+          "text": "periode tetap dan panjang gelombang menjadi 2 kali"
+        }
+      ],
+      "correctOptionId": "a",
+      "explanation": "T = 1 / f, sehingga frekuensi setengahnya membuat periode dua kali. λ = v / f dengan v tetap, sehingga λ juga menjadi dua kali."
+    }
+  ]
+}

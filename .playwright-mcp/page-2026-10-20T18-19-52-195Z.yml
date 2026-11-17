@@ -1,0 +1,103 @@
+- generic [active] [ref=e1]:
+  - link "Lompat ke konten utama" [ref=e2] [cursor=pointer]:
+    - /url: "#konten-utama"
+  - generic [ref=e31]:
+    - banner [ref=e32]:
+      - generic [ref=e33]: JAGA-KLAIM
+      - button "Buka menu navigasi" [ref=e45]
+    - main [ref=e46]:
+      - generic [ref=e47]:
+        - generic [ref=e48]:
+          - generic [ref=e49]:
+            - heading "Dasbor" [level=1] [ref=e50]
+            - paragraph [ref=e51]: Ringkasan alur pra-klaim di faskes Anda. Semua angka dihitung dari data sistem pada saat dimuat.
+          - button "Muat ulang" [ref=e53]
+        - generic [ref=e54]:
+          - generic [ref=e55]:
+            - link [ref=e56] [cursor=pointer]:
+              - /url: /tinjauan
+              - generic [ref=e57]:
+                - paragraph [ref=e58]: Perlu tinjauan T3
+                - paragraph [ref=e59]: "0"
+                - paragraph [ref=e60]: Menunggu verifikasi manusia
+            - link [ref=e61] [cursor=pointer]:
+              - /url: /tinjauan
+              - generic [ref=e62]:
+                - paragraph [ref=e63]: Perlu tinjauan T2
+                - paragraph [ref=e64]: "0"
+                - paragraph [ref=e65]: Pemeriksaan tambahan disarankan
+            - link [ref=e66] [cursor=pointer]:
+              - /url: /klaim?status=under_review
+              - generic [ref=e67]:
+                - paragraph [ref=e68]: Klaim dalam tinjauan
+                - paragraph [ref=e69]: "0"
+                - paragraph [ref=e70]: "Status klaim: dalam tinjauan"
+            - generic [ref=e71]:
+              - paragraph [ref=e72]: Pemeriksaan berjalan
+              - paragraph [ref=e73]: "0"
+              - paragraph [ref=e74]: Job mengantre atau diproses
+          - generic [ref=e75]:
+            - generic [ref=e76]:
+              - generic [ref=e78]:
+                - heading "Klaim menurut status" [level=2] [ref=e79]
+                - paragraph [ref=e80]: Seluruh klaim pada faskes Anda.
+              - list [ref=e81]:
+                - listitem [ref=e82]:
+                  - generic [ref=e83]: Draf
+                  - generic [ref=e84]: "4"
+                - listitem [ref=e85]:
+                  - generic [ref=e86]: Siap dikunci
+                  - generic [ref=e87]: "1"
+            - generic [ref=e88]:
+              - generic [ref=e90]:
+                - heading "Hasil pemeriksaan 30 hari" [level=2] [ref=e91]
+                - paragraph [ref=e92]: Satu hasil per vektor risiko per pemeriksaan.
+              - list [ref=e93]:
+                - listitem [ref=e94]:
+                  - generic [ref=e95]: No Action
+                  - generic [ref=e96]: "2"
+                - listitem [ref=e97]:
+                  - generic [ref=e98]: Ada ketidaksesuaian
+                  - generic [ref=e99]: "1"
+            - generic [ref=e100]:
+              - generic [ref=e102]:
+                - heading "Antrean job pemeriksaan" [level=2] [ref=e103]
+                - paragraph [ref=e104]: Job dibuat saat coding dikirim atau diperiksa ulang.
+              - list [ref=e105]:
+                - listitem [ref=e106]:
+                  - generic [ref=e107]: Selesai
+                  - generic [ref=e108]: "1"
+            - generic [ref=e109]:
+              - generic [ref=e110]:
+                - generic [ref=e111]:
+                  - heading "Kesehatan sumber bukti" [level=2] [ref=e112]
+                  - paragraph [ref=e113]: Status dilaporkan operator faskes; belum ada konektor otomatis.
+                - link "Kelola" [ref=e115] [cursor=pointer]:
+                  - /url: /sumber-bukti
+              - list [ref=e116]:
+                - listitem [ref=e117]:
+                  - generic [ref=e118]:
+                    - paragraph [ref=e119]: SIM-EMR
+                    - paragraph [ref=e120]: emr · sinkronisasi terakhir 21 Okt 2026, 01.19
+                  - generic [ref=e121]: Sehat
+                - listitem [ref=e123]:
+                  - generic [ref=e124]:
+                    - paragraph [ref=e125]: SIM-LIS
+                    - paragraph [ref=e126]: lis · sinkronisasi terakhir 21 Okt 2026, 01.19
+                  - generic [ref=e127]: Sehat
+                - listitem [ref=e129]:
+                  - generic [ref=e130]:
+                    - paragraph [ref=e131]: SIM-KEPERAWATAN
+                    - paragraph [ref=e132]: keperawatan · sinkronisasi terakhir 21 Okt 2026, 01.19
+                  - generic [ref=e133]: Sehat
+          - paragraph [ref=e135]:
+            - text: "Tier:"
+            - generic [ref=e136]: T0
+            - text: abstain
+            - generic [ref=e137]: T1
+            - text: inform
+            - generic [ref=e138]: T2
+            - text: recommend review
+            - generic [ref=e139]: T3
+            - text: flag for human verdict. Sistem tidak menolak atau mengubah klaim.
+  - alert [ref=e28]: Masuk

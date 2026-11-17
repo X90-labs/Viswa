@@ -1,0 +1,190 @@
+- generic [active] [ref=f1e1]:
+  - link "Lompat ke konten utama" [ref=f1e466] [cursor=pointer]:
+    - /url: "#konten-utama"
+  - alert [ref=f1e3]: Workbench verifikator | JAGA-KLAIM
+  - generic [ref=f1e4]:
+    - complementary [ref=f1e5]:
+      - generic [ref=f1e6]:
+        - generic [ref=f1e7]: JAGA-KLAIM
+        - navigation "Navigasi utama" [ref=f1e467]:
+          - generic [ref=f1e21]:
+            - paragraph [ref=f1e22]: Alur kerja
+            - list [ref=f1e23]:
+              - listitem [ref=f1e24]:
+                - link "Dasbor" [ref=f1e468] [cursor=pointer]:
+                  - /url: /dasbor
+              - listitem [ref=f1e31]:
+                - link "Klaim" [ref=f1e469] [cursor=pointer]:
+                  - /url: /klaim
+              - listitem [ref=f1e36]:
+                - link "Antrean tinjauan" [ref=f1e470] [cursor=pointer]:
+                  - /url: /tinjauan
+              - listitem [ref=f1e42]:
+                - link "Sumber bukti" [ref=f1e471] [cursor=pointer]:
+                  - /url: /sumber-bukti
+          - generic [ref=f1e48]:
+            - paragraph [ref=f1e49]: Pemantauan
+            - list [ref=f1e50]:
+              - listitem [ref=f1e51]:
+                - link "Metrik mutu" [ref=f1e472] [cursor=pointer]:
+                  - /url: /metrik
+          - generic [ref=f1e55]:
+            - paragraph [ref=f1e56]: Tata kelola
+            - list [ref=f1e57]:
+              - listitem [ref=f1e58]:
+                - link "Aturan bukti" [ref=f1e473] [cursor=pointer]:
+                  - /url: /aturan
+              - listitem [ref=f1e64]:
+                - link "Kebijakan tier" [ref=f1e474] [cursor=pointer]:
+                  - /url: /kebijakan
+              - listitem [ref=f1e69]:
+                - link "Usulan pembaruan" [ref=f1e475] [cursor=pointer]:
+                  - /url: /usulan-aturan
+        - generic [ref=f1e76]:
+          - generic [ref=f1e77]:
+            - generic [ref=f1e78]:
+              - paragraph [ref=f1e79]: Verifier RS Simulasi Nusantara
+              - paragraph [ref=f1e80]: verifier.sim@example.com
+              - paragraph [ref=f1e81]: Verifikator internal
+            - generic [ref=f1e82]:
+              - link "Akun" [ref=f1e476] [cursor=pointer]:
+                - /url: /akun
+              - button "Keluar" [ref=f1e477]
+          - paragraph [ref=f1e88]: Prototipe pengembangan dengan data simulasi. Belum diuji di lingkungan rumah sakit.
+    - main [ref=f1e90]:
+      - generic [ref=f1e144]:
+        - generic [ref=f1e145]:
+          - generic [ref=f1e146]:
+            - heading "Workbench verifikator" [level=1] [ref=f1e478]
+            - paragraph [ref=f1e148]: Bukti lebih dulu, penilaian mandiri kedua, rekomendasi sistem ketiga, lalu keputusan Anda.
+          - generic [ref=f1e149]:
+            - generic [ref=f1e150]: T3 Flag for Human Verdict
+            - link "Antrean" [ref=f1e479] [cursor=pointer]:
+              - /url: /tinjauan
+        - generic [ref=f1e152]:
+          - generic [ref=f1e153]:
+            - generic [ref=f1e154]:
+              - heading "Klaim yang ditinjau" [level=2] [ref=f1e480]
+              - link "Buka klaim" [ref=f1e481] [cursor=pointer]:
+                - /url: /klaim/5f156002-dbc4-4d34-9a16-7a0b5630d2d7
+            - generic [ref=f1e159]:
+              - generic [ref=f1e160]:
+                - term [ref=f1e161]: Episode
+                - definition [ref=f1e162]: UI-OPEN-1792520449
+              - generic [ref=f1e163]:
+                - term [ref=f1e164]: Status klaim
+                - definition [ref=f1e165]:
+                  - generic [ref=f1e166]: Siap dikunci
+              - generic [ref=f1e167]:
+                - term [ref=f1e168]: Vektor risiko
+                - definition [ref=f1e169]: Phantom billing
+              - generic [ref=f1e170]:
+                - term [ref=f1e171]: Versi aturan
+                - definition [ref=f1e172]: sim-1.0
+              - generic [ref=f1e173]:
+                - term [ref=f1e174]: Validasi aturan
+                - definition [ref=f1e175]:
+                  - generic [ref=f1e176]: Aturan simulasi
+              - generic [ref=f1e177]:
+                - term [ref=f1e178]: Versi kebijakan
+                - definition [ref=f1e179]: policy-sim-1.0
+              - generic [ref=f1e180]:
+                - term [ref=f1e181]: Kode klaim
+                - definition [ref=f1e182]:
+                  - generic [ref=f1e183]: Prosedur SIM-PROC-101
+              - generic [ref=f1e185]:
+                - term [ref=f1e186]: Dibuat
+                - definition [ref=f1e187]: 21 Okt 2026, 01.20
+              - generic [ref=f1e188]:
+                - term [ref=f1e189]: Rincian pemeriksaan
+                - definition [ref=f1e190]:
+                  - link "Lihat langkah dan cakupan" [ref=f1e482] [cursor=pointer]:
+                    - /url: /pemeriksaan/0e789ba1-9e09-4939-ba37-6e685084c8fe
+          - generic [ref=f1e192]:
+            - generic [ref=f1e194]:
+              - heading "Bukti yang tersedia" [level=2] [ref=f1e483]
+              - paragraph [ref=f1e196]: Tinjau bukti terlebih dahulu. Bukti tidak ditemukan tidak membuktikan pelayanan tidak dilakukan.
+            - list [ref=f1e197]:
+              - listitem [ref=f1e198]:
+                - generic [ref=f1e199]:
+                  - generic [ref=f1e200]: Resume medis
+                  - generic [ref=f1e201]: Mendukung kode
+                  - generic [ref=f1e313]: Dikutip pada temuan
+                  - generic [ref=f1e202]: SIM-EMR (emr) · 19 Okt 2026, 15.00
+                  - generic "c7086cbbe4dbfea067f2c1e1e58ecfc06cb9da538ac2cbf21266e7dfe3499067" [ref=f1e484]: hash c7086cbb
+                - paragraph [ref=f1e204]: "Resume sintetis: pasien dirawat dan pulang dalam kondisi baik."
+          - generic [ref=f1e205]:
+            - heading "Langkah 1 · Penilaian mandiri" [level=2] [ref=f1e485]
+            - generic [ref=f1e316]:
+              - paragraph [ref=f1e317]: Temuan didukung bukti
+              - paragraph [ref=f1e318]: Pada resume tidak tampak catatan tindakan prosedur.
+              - paragraph [ref=f1e319]: Tersimpan 21 Okt 2026, 01.21 dan tidak dapat diubah.
+          - generic [ref=f1e220]:
+            - heading "Langkah 2 · Rekomendasi sistem" [level=2] [ref=f1e486]
+            - generic [ref=f1e321]:
+              - generic [ref=f1e322]:
+                - generic [ref=f1e323]: T3 Flag for Human Verdict
+                - generic [ref=f1e324]: "Aturan kebijakan: T3_FULL_DELTA"
+                - generic [ref=f1e325]: Temuan valid
+                - generic [ref=f1e326]: Aturan simulasi
+              - paragraph [ref=f1e327]: "Bukti yang diharapkan untuk kode SIM-PROC-101 belum ditemukan pada sumber yang diperiksa: Catatan tindakan prosedur."
+              - alert [ref=f1e328]:
+                - generic [ref=f1e329]: Aturan belum divalidasi pakar
+                - generic [ref=f1e330]: Aturan expected evidence yang dipakai belum disetujui pakar casemix/RMIK sehingga hasil ini tidak boleh menjadi satu-satunya dasar kesimpulan.
+              - paragraph [ref=f1e331]:
+                - generic [ref=f1e332]: "Kekuatan sinyal: 100%"
+                - generic [ref=f1e333]: Rasio persyaratan bukti yang belum terpenuhi. Ini bukan probabilitas bahwa temuan benar dan bukan skor risiko terkalibrasi.
+              - generic [ref=f1e334]:
+                - heading "Expected evidence dan observed evidence" [level=3] [ref=f1e487]
+                - table [ref=f1e338]:
+                  - rowgroup [ref=f1e339]:
+                    - row [ref=f1e488]:
+                      - columnheader "Persyaratan bukti" [ref=f1e489]
+                      - columnheader "Minimal" [ref=f1e490]
+                      - columnheader "Ditemukan" [ref=f1e491]
+                      - columnheader "Di luar periode" [ref=f1e492]
+                      - columnheader "Hasil" [ref=f1e493]
+                  - rowgroup [ref=f1e346]:
+                    - row [ref=f1e494]:
+                      - cell "Catatan tindakan prosedur" [ref=f1e495]
+                      - cell "1" [ref=f1e496]
+                      - cell "0" [ref=f1e497]
+                      - cell "0" [ref=f1e498]
+                      - cell "Belum terpenuhi" [ref=f1e499]
+              - generic [ref=f1e354]:
+                - heading "Sitasi bukti" [level=3] [ref=f1e500]
+                - list [ref=f1e356]:
+                  - listitem [ref=f1e357]:
+                    - generic [ref=f1e358]:
+                      - generic [ref=f1e359]: Sitasi valid
+                      - generic [ref=f1e360]: Dokumen yang diperiksa
+                      - link "bukti b1ecc0f1" [ref=f1e501] [cursor=pointer]:
+                        - /url: "#bukti-b1ecc0f1-aec6-4674-8a6e-15a0b0579da5"
+                      - generic "c7086cbbe4dbfea067f2c1e1e58ecfc06cb9da538ac2cbf21266e7dfe3499067" [ref=f1e502]: hash c7086cbb
+                      - generic [ref=f1e363]: rentang 0-62
+                    - blockquote [ref=f1e364]: "Resume sintetis: pasien dirawat dan pulang dalam kondisi baik."
+              - generic [ref=f1e365]:
+                - heading "Keterbatasan" [level=3] [ref=f1e503]
+                - list [ref=f1e367]:
+                  - listitem [ref=f1e368]: Bukti yang tidak ditemukan tidak membuktikan bahwa pelayanan tidak pernah dilakukan.
+                  - listitem [ref=f1e369]: Aturan yang dipakai adalah aturan simulasi, bukan aturan klinis resmi.
+                  - listitem [ref=f1e370]: signal_strength adalah rasio persyaratan bukti yang belum terpenuhi, bukan probabilitas.
+              - generic [ref=f1e371]:
+                - heading "Saran tindakan (bantuan, bukan perintah)" [level=3] [ref=f1e504]
+                - list [ref=f1e373]:
+                  - listitem [ref=f1e374]: Periksa kelengkapan dokumentasi pelayanan di sumber bukti
+                  - listitem [ref=f1e375]: Lengkapi atau sinkronkan bukti yang belum tercatat lalu jalankan pemeriksaan ulang
+                  - listitem [ref=f1e376]: Minta klarifikasi kepada DPJP bila dokumentasi memang belum lengkap
+          - generic [ref=f1e231]:
+            - heading "Langkah 3 · Verdict manusia" [level=2] [ref=f1e505]
+            - generic [ref=f1e378]:
+              - list [ref=f1e506]:
+                - listitem [ref=f1e507]:
+                  - generic [ref=f1e508]:
+                    - generic [ref=f1e509]: Verdict berlaku
+                    - generic [ref=f1e510]: Temuan didukung bukti
+                    - generic [ref=f1e511]: · Lanjutkan proses
+                  - paragraph [ref=f1e512]: Catatan tindakan prosedur memang tidak ditemukan pada sumber EMR yang diperiksa.
+                  - paragraph [ref=f1e513]: 21 Okt 2026, 01.22 · verifikator 1509b7b1 · waktu keputusan 1 menit 16 detik
+              - group [ref=f1e514]:
+                - generic "Koreksi verdict" [ref=f1e515] [cursor=pointer]

@@ -1,0 +1,224 @@
+{
+  "schemaVersion": 1,
+  "id": "interferensi-bunyi",
+  "title": "Interferensi Bunyi",
+  "description": "Superposisi, interferensi konstruktif dan destruktif, serta pelayangan pada dua sumber.",
+  "questions": [
+    {
+      "id": "ib-001",
+      "type": "single_choice",
+      "topic": "superposisi",
+      "difficulty": "easy",
+      "text": "Bila dua gelombang bunyi bertemu di satu titik, simpangan total di titik itu sama dengan…",
+      "options": [
+        {
+          "id": "a",
+          "text": "selisih kedua simpangan"
+        },
+        {
+          "id": "b",
+          "text": "hasil kali kedua simpangan"
+        },
+        {
+          "id": "c",
+          "text": "nilai simpangan yang lebih besar"
+        },
+        {
+          "id": "d",
+          "text": "jumlah kedua simpangan (prinsip superposisi)"
+        }
+      ],
+      "correctOptionId": "d",
+      "explanation": "Menurut prinsip superposisi, simpangan resultan adalah jumlah simpangan masing-masing gelombang di titik itu."
+    },
+    {
+      "id": "ib-002",
+      "type": "single_choice",
+      "topic": "interferensi",
+      "difficulty": "easy",
+      "text": "Interferensi konstruktif terjadi bila dua gelombang bertemu dalam keadaan…",
+      "options": [
+        {
+          "id": "a",
+          "text": "berlawanan fase, sehingga saling meniadakan"
+        },
+        {
+          "id": "b",
+          "text": "berfrekuensi sangat berbeda"
+        },
+        {
+          "id": "c",
+          "text": "sefase, sehingga amplitudo resultan membesar"
+        },
+        {
+          "id": "d",
+          "text": "terpisah oleh ruang hampa"
+        }
+      ],
+      "correctOptionId": "c",
+      "explanation": "Pada interferensi konstruktif kedua gelombang sefase sehingga saling memperkuat dan amplitudo resultan membesar."
+    },
+    {
+      "id": "ib-003",
+      "type": "single_choice",
+      "topic": "selisih lintasan",
+      "difficulty": "medium",
+      "text": "Dua sumber bunyi sefase memiliki panjang gelombang λ. Di suatu titik, selisih lintasan Δr = λ. Jenis interferensi di titik itu adalah…",
+      "options": [
+        {
+          "id": "a",
+          "text": "destruktif"
+        },
+        {
+          "id": "b",
+          "text": "konstruktif"
+        },
+        {
+          "id": "c",
+          "text": "sebagian saja"
+        },
+        {
+          "id": "d",
+          "text": "tidak ada interferensi"
+        }
+      ],
+      "correctOptionId": "b",
+      "explanation": "Untuk sumber sefase, Δr = nλ (n bilangan bulat) memberi interferensi konstruktif, sedangkan Δr = (n + ½)λ memberi interferensi destruktif."
+    },
+    {
+      "id": "ib-004",
+      "type": "single_choice",
+      "topic": "selisih lintasan",
+      "difficulty": "medium",
+      "text": "Dua sumber sefase berfrekuensi 686 Hz (cepat rambat 343 m/s). Titik P berjarak 3,00 m dari S₁ dan 3,25 m dari S₂. Jenis interferensi di P adalah…",
+      "options": [
+        {
+          "id": "a",
+          "text": "destruktif"
+        },
+        {
+          "id": "b",
+          "text": "konstruktif"
+        },
+        {
+          "id": "c",
+          "text": "sebagian"
+        },
+        {
+          "id": "d",
+          "text": "tidak dapat ditentukan"
+        }
+      ],
+      "correctOptionId": "a",
+      "explanation": "λ = 343 / 686 = 0,5 m. Δr = 3,25 − 3,00 = 0,25 m = ½λ, sehingga interferensi di P destruktif."
+    },
+    {
+      "id": "ib-005",
+      "type": "single_choice",
+      "topic": "garis tengah",
+      "difficulty": "medium",
+      "text": "Pada titik di garis tengah (tegak lurus) antara dua sumber sefase dengan amplitudo sama, terjadi interferensi…",
+      "options": [
+        {
+          "id": "a",
+          "text": "destruktif, karena kedua gelombang berlawanan"
+        },
+        {
+          "id": "b",
+          "text": "sebagian, karena jaraknya berbeda"
+        },
+        {
+          "id": "c",
+          "text": "tidak ada, karena tidak ada bunyi"
+        },
+        {
+          "id": "d",
+          "text": "konstruktif, karena selisih lintasan nol"
+        }
+      ],
+      "correctOptionId": "d",
+      "explanation": "Titik di garis tengah berjarak sama dari kedua sumber (Δr = 0). Kedua gelombang sefase dan saling memperkuat."
+    },
+    {
+      "id": "ib-006",
+      "type": "single_choice",
+      "topic": "fase relatif",
+      "difficulty": "medium",
+      "text": "Fase relatif kedua sumber diubah menjadi 180°. Titik di garis tengah (Δr = 0) kini mengalami interferensi…",
+      "options": [
+        {
+          "id": "a",
+          "text": "konstruktif"
+        },
+        {
+          "id": "b",
+          "text": "tetap sama seperti sebelumnya"
+        },
+        {
+          "id": "c",
+          "text": "destruktif"
+        },
+        {
+          "id": "d",
+          "text": "bergantung pada frekuensi saja"
+        }
+      ],
+      "correctOptionId": "c",
+      "explanation": "Fase relatif 180° membuat kedua gelombang berlawanan fase di titik yang jaraknya sama dari kedua sumber, sehingga saling meniadakan (resultan nol bila amplitudo sama)."
+    },
+    {
+      "id": "ib-007",
+      "type": "single_choice",
+      "topic": "amplitudo resultan",
+      "difficulty": "hard",
+      "text": "Dua sumber beramplitudo A₁ = 80% dan A₂ = 30% berinterferensi destruktif di suatu titik (tanpa peredaman jarak). Amplitudo resultan di titik itu adalah…",
+      "options": [
+        {
+          "id": "a",
+          "text": "0%"
+        },
+        {
+          "id": "b",
+          "text": "50%"
+        },
+        {
+          "id": "c",
+          "text": "110%"
+        },
+        {
+          "id": "d",
+          "text": "24%"
+        }
+      ],
+      "correctOptionId": "b",
+      "explanation": "Pada interferensi destruktif, amplitudo resultan = |A₁ − A₂| = |80% − 30%| = 50%. Nilai nol hanya terjadi bila kedua amplitudo sama."
+    },
+    {
+      "id": "ib-008",
+      "type": "single_choice",
+      "topic": "pelayangan",
+      "difficulty": "hard",
+      "text": "Dua sumber berfrekuensi 440 Hz dan 450 Hz berbunyi bersamaan. Frekuensi layangan (keras-lemah bergantian) yang terdengar adalah…",
+      "options": [
+        {
+          "id": "a",
+          "text": "10 Hz"
+        },
+        {
+          "id": "b",
+          "text": "890 Hz"
+        },
+        {
+          "id": "c",
+          "text": "445 Hz"
+        },
+        {
+          "id": "d",
+          "text": "20 Hz"
+        }
+      ],
+      "correctOptionId": "a",
+      "explanation": "Frekuensi layangan sama dengan selisih frekuensi: |450 − 440| = 10 Hz. Pada mode Two Sources, lepaskan tautan frekuensi untuk melihat pola yang berubah terhadap waktu."
+    }
+  ]
+}

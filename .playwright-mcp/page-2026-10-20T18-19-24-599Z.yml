@@ -1,0 +1,19 @@
+- generic [active] [ref=e1]:
+  - link "Lompat ke konten utama" [ref=e2] [cursor=pointer]:
+    - /url: "#konten-utama"
+  - main [ref=e3]:
+    - generic [ref=e4]:
+      - generic [ref=e5]:
+        - generic [ref=e6]: JAGA-KLAIM
+        - heading "Masuk" [level=1] [ref=e18]
+        - paragraph [ref=e19]: Gunakan akun yang diberikan admin faskes Anda. Sesi berakhir otomatis dan setiap tindakan penting tercatat pada audit trail.
+      - generic [ref=e20]:
+        - generic [ref=e21]:
+          - generic [ref=e22]: Email
+          - textbox "Email" [ref=e23]
+        - generic [ref=e24]:
+          - generic [ref=e25]: Kata sandi
+          - textbox "Kata sandi" [ref=e26]
+        - button "Masuk" [disabled]
+      - paragraph [ref=e27]: Prototipe pengembangan dengan data simulasi. Belum diuji di lingkungan rumah sakit.
+  - alert [ref=e28]

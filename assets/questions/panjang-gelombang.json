@@ -1,0 +1,224 @@
+{
+  "schemaVersion": 1,
+  "id": "panjang-gelombang",
+  "title": "Panjang Gelombang dan Cepat Rambat",
+  "description": "Latihan hubungan v = f · λ dan pengukuran pada mode Measure.",
+  "questions": [
+    {
+      "id": "pg-001",
+      "type": "single_choice",
+      "topic": "panjang gelombang",
+      "difficulty": "easy",
+      "text": "Panjang gelombang adalah…",
+      "options": [
+        {
+          "id": "a",
+          "text": "banyaknya gelombang tiap sekon"
+        },
+        {
+          "id": "b",
+          "text": "waktu yang dibutuhkan untuk satu getaran"
+        },
+        {
+          "id": "c",
+          "text": "jarak antara dua puncak (atau dua rapatan) berurutan"
+        },
+        {
+          "id": "d",
+          "text": "simpangan maksimum gelombang"
+        }
+      ],
+      "correctOptionId": "c",
+      "explanation": "Panjang gelombang (λ) adalah jarak antara dua titik berurutan yang sefase, misalnya dua puncak atau dua rapatan berurutan."
+    },
+    {
+      "id": "pg-002",
+      "type": "single_choice",
+      "topic": "hubungan v, f, dan λ",
+      "difficulty": "easy",
+      "text": "Hubungan cepat rambat (v), frekuensi (f), dan panjang gelombang (λ) yang benar adalah…",
+      "options": [
+        {
+          "id": "a",
+          "text": "v = f / λ"
+        },
+        {
+          "id": "b",
+          "text": "v = f · λ"
+        },
+        {
+          "id": "c",
+          "text": "v = λ / f"
+        },
+        {
+          "id": "d",
+          "text": "v = f + λ"
+        }
+      ],
+      "correctOptionId": "b",
+      "explanation": "Cepat rambat gelombang sama dengan hasil kali frekuensi dan panjang gelombang: v = f · λ."
+    },
+    {
+      "id": "pg-003",
+      "type": "single_choice",
+      "topic": "panjang gelombang",
+      "difficulty": "medium",
+      "text": "Bunyi berfrekuensi 686 Hz merambat di udara dengan cepat rambat 343 m/s. Panjang gelombangnya adalah…",
+      "options": [
+        {
+          "id": "a",
+          "text": "0,5 m"
+        },
+        {
+          "id": "b",
+          "text": "2 m"
+        },
+        {
+          "id": "c",
+          "text": "0,25 m"
+        },
+        {
+          "id": "d",
+          "text": "235.298 m"
+        }
+      ],
+      "correctOptionId": "a",
+      "explanation": "λ = v / f = 343 / 686 = 0,5 m."
+    },
+    {
+      "id": "pg-004",
+      "type": "single_choice",
+      "topic": "cepat rambat",
+      "difficulty": "medium",
+      "text": "Gelombang bunyi memiliki panjang gelombang 0,40 m dan frekuensi 850 Hz. Cepat rambatnya adalah…",
+      "options": [
+        {
+          "id": "a",
+          "text": "2.125 m/s"
+        },
+        {
+          "id": "b",
+          "text": "34 m/s"
+        },
+        {
+          "id": "c",
+          "text": "0,00047 m/s"
+        },
+        {
+          "id": "d",
+          "text": "340 m/s"
+        }
+      ],
+      "correctOptionId": "d",
+      "explanation": "v = f · λ = 850 × 0,40 = 340 m/s."
+    },
+    {
+      "id": "pg-005",
+      "type": "single_choice",
+      "topic": "frekuensi",
+      "difficulty": "medium",
+      "text": "Jarak antara pusat dua rapatan berurutan pada gelombang bunyi adalah 1,2 m. Jika cepat rambat bunyi 336 m/s, frekuensi gelombang itu adalah…",
+      "options": [
+        {
+          "id": "a",
+          "text": "28 Hz"
+        },
+        {
+          "id": "b",
+          "text": "403 Hz"
+        },
+        {
+          "id": "c",
+          "text": "280 Hz"
+        },
+        {
+          "id": "d",
+          "text": "2.800 Hz"
+        }
+      ],
+      "correctOptionId": "c",
+      "explanation": "Jarak dua rapatan berurutan sama dengan satu panjang gelombang. f = v / λ = 336 / 1,2 = 280 Hz."
+    },
+    {
+      "id": "pg-006",
+      "type": "single_choice",
+      "topic": "hubungan f dan λ",
+      "difficulty": "medium",
+      "text": "Pada medium yang sama, jika frekuensi dijadikan tiga kali semula, panjang gelombang menjadi…",
+      "options": [
+        {
+          "id": "a",
+          "text": "3 kali"
+        },
+        {
+          "id": "b",
+          "text": "1/3 kali"
+        },
+        {
+          "id": "c",
+          "text": "9 kali"
+        },
+        {
+          "id": "d",
+          "text": "tetap"
+        }
+      ],
+      "correctOptionId": "b",
+      "explanation": "λ = v / f. Dengan v tetap, frekuensi tiga kali membuat panjang gelombang menjadi sepertiganya."
+    },
+    {
+      "id": "pg-007",
+      "type": "single_choice",
+      "topic": "pengukuran",
+      "difficulty": "hard",
+      "text": "Pada mode Measure, jarak antara dua penanda pada dua puncak berurutan adalah 0,78 m, dan selang waktu antara dua penanda pada dua puncak berurutan di titik pengamatan adalah 2,27 ms. Cepat rambat teramati adalah sekitar…",
+      "options": [
+        {
+          "id": "a",
+          "text": "344 m/s"
+        },
+        {
+          "id": "b",
+          "text": "3,4 m/s"
+        },
+        {
+          "id": "c",
+          "text": "34 m/s"
+        },
+        {
+          "id": "d",
+          "text": "3.440 m/s"
+        }
+      ],
+      "correctOptionId": "a",
+      "explanation": "v = λ / T = 0,78 m / 0,00227 s ≈ 344 m/s, sangat dekat dengan 343 m/s. Selisih kecil muncul karena penanda ditempatkan dengan resolusi terbatas."
+    },
+    {
+      "id": "pg-008",
+      "type": "single_choice",
+      "topic": "ketidakpastian",
+      "difficulty": "hard",
+      "text": "Mengapa nilai teramati pada mode Measure tidak selalu persis sama dengan nilai yang dihitung?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Simulasi memakai angka acak pada setiap pengukuran"
+        },
+        {
+          "id": "b",
+          "text": "Rumus v = f · λ tidak berlaku pada simulasi"
+        },
+        {
+          "id": "c",
+          "text": "Cepat rambat bunyi berubah ketika frekuensi diubah"
+        },
+        {
+          "id": "d",
+          "text": "Penanda ditempatkan dengan resolusi terbatas sehingga ada ketidakpastian pengukuran"
+        }
+      ],
+      "correctOptionId": "d",
+      "explanation": "Nilai teramati berasal dari posisi penanda yang Anda tempatkan. Resolusinya terbatas (satu piksel) sehingga muncul ketidakpastian. Simulasi tidak memakai angka acak dan rumus v = f · λ tetap berlaku."
+    }
+  ]
+}

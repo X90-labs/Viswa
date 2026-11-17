@@ -1,0 +1,160 @@
+- generic [ref=f1e1]:
+  - link [aria-hidden] [ref=f1e257] [cursor=pointer]:
+    - /url: "#konten-utama"
+    - text: Lompat ke konten utama
+  - alert [ref=f1e3]: Workbench verifikator | JAGA-KLAIM
+  - generic [ref=f1e4]:
+    - complementary [aria-hidden] [ref=f1e5]:
+      - generic [ref=f1e6]:
+        - generic [ref=f1e7]: JAGA-KLAIM
+        - navigation [ref=f1e258]:
+          - generic [ref=f1e21]:
+            - paragraph [ref=f1e22]: Alur kerja
+            - list [ref=f1e23]:
+              - listitem [ref=f1e24]:
+                - link [ref=f1e259] [cursor=pointer]:
+                  - /url: /dasbor
+                  - text: Dasbor
+              - listitem [ref=f1e31]:
+                - link [ref=f1e260] [cursor=pointer]:
+                  - /url: /klaim
+                  - text: Klaim
+              - listitem [ref=f1e36]:
+                - link [ref=f1e261] [cursor=pointer]:
+                  - /url: /tinjauan
+                  - text: Antrean tinjauan
+              - listitem [ref=f1e42]:
+                - link [ref=f1e262] [cursor=pointer]:
+                  - /url: /sumber-bukti
+                  - text: Sumber bukti
+          - generic [ref=f1e48]:
+            - paragraph [ref=f1e49]: Pemantauan
+            - list [ref=f1e50]:
+              - listitem [ref=f1e51]:
+                - link [ref=f1e263] [cursor=pointer]:
+                  - /url: /metrik
+                  - text: Metrik mutu
+          - generic [ref=f1e55]:
+            - paragraph [ref=f1e56]: Tata kelola
+            - list [ref=f1e57]:
+              - listitem [ref=f1e58]:
+                - link [ref=f1e264] [cursor=pointer]:
+                  - /url: /aturan
+                  - text: Aturan bukti
+              - listitem [ref=f1e64]:
+                - link [ref=f1e265] [cursor=pointer]:
+                  - /url: /kebijakan
+                  - text: Kebijakan tier
+              - listitem [ref=f1e69]:
+                - link [ref=f1e266] [cursor=pointer]:
+                  - /url: /usulan-aturan
+                  - text: Usulan pembaruan
+        - generic [ref=f1e76]:
+          - generic [ref=f1e77]:
+            - generic [ref=f1e78]:
+              - paragraph [ref=f1e79]: Verifier RS Simulasi Nusantara
+              - paragraph [ref=f1e80]: verifier.sim@example.com
+              - paragraph [ref=f1e81]: Verifikator internal
+            - generic [ref=f1e82]:
+              - link [ref=f1e267] [cursor=pointer]:
+                - /url: /akun
+                - text: Akun
+              - button [ref=f1e268]: Keluar
+          - paragraph [ref=f1e88]: Prototipe pengembangan dengan data simulasi. Belum diuji di lingkungan rumah sakit.
+    - main [ref=f1e90]:
+      - generic [aria-hidden] [ref=f1e144]:
+        - generic [ref=f1e145]:
+          - generic [ref=f1e146]:
+            - heading [level=1] [ref=f1e269]: Workbench verifikator
+            - paragraph [ref=f1e148]: Bukti lebih dulu, penilaian mandiri kedua, rekomendasi sistem ketiga, lalu keputusan Anda.
+          - generic [ref=f1e149]:
+            - generic [ref=f1e150]: T3 Flag for Human Verdict
+            - link [ref=f1e270] [cursor=pointer]:
+              - /url: /tinjauan
+              - text: Antrean
+        - generic [ref=f1e152]:
+          - generic [ref=f1e153]:
+            - generic [ref=f1e154]:
+              - heading [level=2] [ref=f1e271]: Klaim yang ditinjau
+              - link [ref=f1e272] [cursor=pointer]:
+                - /url: /klaim/5f156002-dbc4-4d34-9a16-7a0b5630d2d7
+                - text: Buka klaim
+            - generic [ref=f1e159]:
+              - generic [ref=f1e160]:
+                - term [ref=f1e161]: Episode
+                - definition [ref=f1e162]: UI-OPEN-1792520449
+              - generic [ref=f1e163]:
+                - term [ref=f1e164]: Status klaim
+                - definition [ref=f1e165]:
+                  - generic [ref=f1e166]: Dalam tinjauan
+              - generic [ref=f1e167]:
+                - term [ref=f1e168]: Vektor risiko
+                - definition [ref=f1e169]: Phantom billing
+              - generic [ref=f1e170]:
+                - term [ref=f1e171]: Versi aturan
+                - definition [ref=f1e172]: sim-1.0
+              - generic [ref=f1e173]:
+                - term [ref=f1e174]: Validasi aturan
+                - definition [ref=f1e175]:
+                  - generic [ref=f1e176]: Aturan simulasi
+              - generic [ref=f1e177]:
+                - term [ref=f1e178]: Versi kebijakan
+                - definition [ref=f1e179]: policy-sim-1.0
+              - generic [ref=f1e180]:
+                - term [ref=f1e181]: Kode klaim
+                - definition [ref=f1e182]:
+                  - generic [ref=f1e183]: Prosedur SIM-PROC-101
+              - generic [ref=f1e185]:
+                - term [ref=f1e186]: Dibuat
+                - definition [ref=f1e187]: 21 Okt 2026, 01.20
+              - generic [ref=f1e188]:
+                - term [ref=f1e189]: Rincian pemeriksaan
+                - definition [ref=f1e190]:
+                  - link [ref=f1e273] [cursor=pointer]:
+                    - /url: /pemeriksaan/0e789ba1-9e09-4939-ba37-6e685084c8fe
+                    - text: Lihat langkah dan cakupan
+          - generic [ref=f1e192]:
+            - generic [ref=f1e194]:
+              - heading [level=2] [ref=f1e274]: Bukti yang tersedia
+              - paragraph [ref=f1e196]: Tinjau bukti terlebih dahulu. Bukti tidak ditemukan tidak membuktikan pelayanan tidak dilakukan.
+            - list [ref=f1e197]:
+              - listitem [ref=f1e198]:
+                - generic [ref=f1e199]:
+                  - generic [ref=f1e200]: Resume medis
+                  - generic [ref=f1e201]: Mendukung kode
+                  - generic [ref=f1e202]: SIM-EMR (emr) · 19 Okt 2026, 15.00
+                  - generic [ref=f1e275]: hash c7086cbb
+                - paragraph [ref=f1e204]: "Resume sintetis: pasien dirawat dan pulang dalam kondisi baik."
+          - generic [ref=f1e205]:
+            - heading [level=2] [ref=f1e276]: Langkah 1 · Penilaian mandiri
+            - generic [ref=f1e209]:
+              - paragraph [ref=f1e210]: Tinjau bukti di atas, lalu tulis penilaian Anda sendiri tentang apakah bukti mendukung kode klaim. Rekomendasi sistem baru terbuka setelah penilaian ini tersimpan, dan penilaian tidak dapat diubah.
+              - generic [ref=f1e211]:
+                - generic [ref=f1e212]: Penilaian mandiri Anda
+                - combobox [ref=f1e277]:
+                  - generic [ref=f1e214]: Temuan didukung bukti
+                  - img [aria-hidden]: ▼
+                - textbox [aria-hidden] [ref=f1e215]: supports_finding
+              - generic [ref=f1e216]:
+                - generic [ref=f1e217]: Catatan (opsional)
+                - textbox [ref=f1e278]: Pada resume tidak tampak catatan tindakan prosedur.
+                - paragraph [ref=f1e219]: Maksimal 2.000 karakter.
+              - button [ref=f1e279]: Simpan penilaian mandiri
+          - generic [ref=f1e220]:
+            - heading [level=2] [ref=f1e280]: Langkah 2 · Rekomendasi sistem
+            - generic [ref=f1e228]:
+              - paragraph [ref=f1e229]: Rekomendasi sistem terkunci
+              - paragraph [ref=f1e230]: Simpan penilaian mandiri Anda pada langkah 1. Setelah itu temuan, sitasi, dan saran tindakan terbuka.
+          - generic [ref=f1e231]:
+            - heading [level=2] [ref=f1e281]: Langkah 3 · Verdict manusia
+            - generic [ref=f1e239]:
+              - paragraph [ref=f1e240]: Verdict belum dapat dicatat
+              - paragraph [ref=f1e241]: Buka rekomendasi sistem terlebih dahulu dengan menyimpan penilaian mandiri.
+  - dialog [ref=f1e285]:
+    - generic [ref=f1e286]:
+      - heading "Simpan penilaian mandiri?" [level=2] [ref=f1e287]
+      - paragraph [ref=f1e288]: Penilaian tersimpan permanen sebagai pembanding terhadap rekomendasi sistem dan tidak dapat diubah. Setelah itu rekomendasi sistem dibuka.
+    - generic [ref=f1e289]:
+      - button "Batal" [active] [ref=f1e290]
+      - button "Simpan dan buka rekomendasi" [ref=f1e291]
+    - button "Close" [ref=f1e292]

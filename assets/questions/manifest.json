@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "banks": [
+    {
+      "id": "gelombang-bunyi",
+      "file": "gelombang-bunyi.json",
+      "questionCount": 8
+    },
+    {
+      "id": "frekuensi-amplitudo",
+      "file": "frekuensi-amplitudo.json",
+      "questionCount": 10
+    },
+    {
+      "id": "panjang-gelombang",
+      "file": "panjang-gelombang.json",
+      "questionCount": 8
+    },
+    {
+      "id": "interferensi-bunyi",
+      "file": "interferensi-bunyi.json",
+      "questionCount": 8
+    }
+  ]
+}
