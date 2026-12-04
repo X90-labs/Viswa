@@ -30,6 +30,7 @@ flutter:
     - assets/brand/
     - assets/questions/
     - assets/materials/ppt/manifest.json
+    - assets/materials/lkm/manifest.json
     - assets/materials/lkpd/manifest.json
 
   fonts:

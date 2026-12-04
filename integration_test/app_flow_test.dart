@@ -2,7 +2,8 @@ import 'package:app/app/app.dart';
 import 'package:app/core/strings.dart';
 import 'package:app/features/materials/presentation/materials_screen.dart';
 import 'package:app/features/question_bank/presentation/question_bank_screen.dart';
-import 'package:app/features/question_bank/presentation/question_screen.dart';
+import 'package:app/features/question_bank/presentation/student/quiz_intro_screen.dart';
+import 'package:app/features/question_bank/presentation/student/quiz_screen.dart';
 import 'package:app/features/virtual_lab/domain/experiment_mode.dart';
 import 'package:app/features/virtual_lab/widgets/lab_screen.dart';
 import 'package:app/features/virtual_lab/widgets/mode_selector.dart';
@@ -18,7 +19,7 @@ void main() {
 
   Finder inLab(Finder finder) => find.descendant(of: find.byType(LabScreen), matching: finder);
 
-  testWidgets('alur utama di perangkat: splash, beranda, lab, materi, bank soal', (
+  testWidgets('alur utama di perangkat: splash, sambutan, murid, lab, materi, Bank Soal', (
     WidgetTester tester,
   ) async {
     final Device device = Device(tester, binding);
@@ -29,7 +30,10 @@ void main() {
       await device.shot('00-splash');
     }
 
-    await device.waitFor(find.text(homeGreeting));
+    await device.waitFor(find.text(welcomeHeading));
+    expect(tester.takeException(), isNull);
+    await device.shot('01-sambutan');
+    await device.enterStudent();
     expect(tester.takeException(), isNull);
     await device.shot('01-beranda');
 
@@ -103,7 +107,10 @@ void main() {
     await device.waitFor(bankCard);
     await device.shot('07-bank-soal');
     await device.press(bankCard);
-    await device.waitFor(find.byType(QuestionScreen));
+    await device.waitFor(find.byType(QuizIntroScreen));
+    await device.shot('08-pengantar-kuis');
+    await device.press(find.text('Mulai Latihan'));
+    await device.waitFor(find.byType(QuizScreen));
 
     final Map<String, Object?> first =
         (bank['questions']! as List<Object?>).first! as Map<String, Object?>;
@@ -111,21 +118,28 @@ void main() {
         .cast<Map<String, Object?>>()
         .firstWhere((Map<String, Object?> o) => o['id'] == first['correctOptionId']);
     final Finder questionList = find
-        .descendant(of: find.byType(QuestionScreen), matching: find.byType(Scrollable))
+        .descendant(of: find.byType(QuizScreen), matching: find.byType(Scrollable))
         .first;
     await device.press(find.text(correct['text']! as String), scrollable: questionList);
     await device.settle();
-    await device.press(find.text('Periksa Jawaban'), scrollable: questionList);
+    await device.press(find.text('Kirim Jawaban'), scrollable: questionList);
     await device.settle();
-    expect(find.text('Benar'), findsWidgets);
+    expect(find.textContaining('Jawabanmu sudah tersimpan'), findsOneWidget);
+    expect(find.text('Benar'), findsNothing);
+    expect(find.text('Penjelasan'), findsNothing);
     expect(tester.takeException(), isNull);
-    await device.shot('08-soal-benar');
+    await device.shot('09-soal-terkirim');
 
+    await tester.tap(find.byTooltip('Keluar dari latihan'));
+    await device.waitFor(find.text('Keluar dari latihan?'));
+    await device.press(find.text('Keluar'));
+    await device.settle();
+    expect(find.byType(QuizScreen), findsNothing);
+    await device.waitFor(find.byType(QuizIntroScreen));
     await tester.tap(
-      find.descendant(of: find.byType(QuestionScreen), matching: find.byType(BackButton)),
+      find.descendant(of: find.byType(QuizIntroScreen), matching: find.byType(BackButton)),
     );
     await device.settle();
-    expect(find.byType(QuestionScreen), findsNothing);
     await tester.tap(device.navItem(AppStrings.navHome));
     await device.waitFor(find.text(homeGreeting));
     expect(tester.takeException(), isNull);

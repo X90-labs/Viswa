@@ -282,7 +282,9 @@ void main() {
       );
     }
 
-    testWidgets('splash dengan reduced motion tetap masuk ke beranda', (WidgetTester tester) async {
+    testWidgets('splash dengan reduced motion tetap masuk ke layar sambutan', (
+      WidgetTester tester,
+    ) async {
       tester.platformDispatcher.accessibilityFeaturesTestValue = const FakeAccessibilityFeatures(
         disableAnimations: true,
       );
@@ -293,9 +295,9 @@ void main() {
         find.descendant(of: find.byType(SplashGate), matching: find.byType(AnimatedSwitcher)).first,
       );
       expect(switcher.duration, Duration.zero);
-      await tester.pump(const Duration(milliseconds: 700));
+      await tester.pump(const Duration(milliseconds: 800));
       await settleFrames(tester);
-      expect(find.text('Halo! Siap eksplorasi bunyi?'), findsOneWidget);
+      expect(find.text('Selamat Datang di VisWa!'), findsOneWidget);
     });
   });
 

@@ -5,6 +5,7 @@ import 'package:app/core/strings.dart';
 import 'package:app/features/home/home_screen.dart';
 import 'package:app/features/materials/presentation/materials_screen.dart';
 import 'package:app/features/onboarding/splash_screen.dart';
+import 'package:app/features/onboarding/welcome_screen.dart';
 import 'package:app/features/question_bank/presentation/question_bank_screen.dart';
 import 'package:app/features/virtual_lab/domain/experiment_mode.dart';
 import 'package:app/features/virtual_lab/engine/audio_engine.dart';
@@ -38,42 +39,68 @@ Finder _logo(String label) => find.byWidgetPredicate(
   (Widget w) => w is Semantics && w.properties.label == label && w.properties.image == true,
 );
 
+Future<void> finishSplash(WidgetTester tester) async {
+  await tester.pump(const Duration(milliseconds: 2300));
+  await tester.pump(const Duration(milliseconds: 400));
+}
+
+Future<void> settleReveal(WidgetTester tester) async {
+  await tester.pump(const Duration(milliseconds: 1300));
+}
+
 void main() {
   setUpAll(loadAppFonts);
 
   group('splash', () {
-    testWidgets('menampilkan kedua logo asli, tagline, dan indikator tipis lalu masuk ke Beranda', (
+    testWidgets(
+      'menampilkan kedua logo asli, tagline, dan indikator tipis lalu masuk ke layar sambutan',
+      (WidgetTester tester) async {
+        final SemanticsHandle semantics = tester.ensureSemantics();
+        await pumpApp(tester, skipSplash: false);
+        expect(find.bySemanticsLabel('Logo VISWA'), findsOneWidget);
+        expect(find.bySemanticsLabel('Logo Universitas Negeri Surabaya'), findsOneWidget);
+        expect(find.text(AppStrings.tagline), findsOneWidget);
+        expect(find.text(AppStrings.universityName), findsNothing);
+        expect(find.byType(LinearProgressIndicator), findsOneWidget);
+        expect(find.byType(WelcomeScreen), findsNothing);
+
+        await finishSplash(tester);
+        expect(find.byType(WelcomeScreen), findsOneWidget);
+        expect(find.byType(HomeScreen), findsNothing);
+        semantics.dispose();
+      },
+    );
+
+    testWidgets(
+      'perkenalan merek sekitar 2,2 detik, tidak berkedip, lalu sambutan menunggu pilihan peran',
+      (WidgetTester tester) async {
+        await pumpApp(tester, skipSplash: false);
+        await tester.pump(const Duration(milliseconds: 1500));
+        expect(find.byType(WelcomeScreen), findsNothing);
+        expect(find.text(AppStrings.tagline), findsOneWidget);
+        await tester.pump(const Duration(milliseconds: 800));
+        await tester.pump(const Duration(milliseconds: 400));
+        expect(find.byType(WelcomeScreen), findsOneWidget);
+        await tester.pump(const Duration(seconds: 30));
+        expect(find.byType(WelcomeScreen), findsOneWidget);
+        expect(find.byType(HomeScreen), findsNothing);
+      },
+    );
+
+    testWidgets('inisialisasi cepat tidak menahan lebih lama dari durasi perkenalan', (
       WidgetTester tester,
     ) async {
-      final SemanticsHandle semantics = tester.ensureSemantics();
-      await pumpApp(tester, skipSplash: false);
-      expect(find.bySemanticsLabel('Logo VISWA'), findsOneWidget);
-      expect(find.bySemanticsLabel('Logo Universitas Negeri Surabaya'), findsOneWidget);
-      expect(find.text(AppStrings.tagline), findsOneWidget);
-      expect(find.text(AppStrings.universityName), findsNothing);
-      expect(find.byType(LinearProgressIndicator), findsOneWidget);
-      expect(find.byType(HomeScreen), findsNothing);
-
-      await tester.pump(const Duration(milliseconds: 700));
+      await pumpApp(tester, home: const SplashGate(introDuration: Duration(milliseconds: 300)));
+      await tester.pump(const Duration(milliseconds: 350));
       await tester.pump(const Duration(milliseconds: 400));
-      expect(find.byType(HomeScreen), findsOneWidget);
-      semantics.dispose();
-    });
-
-    testWidgets('tampil minimal 600 ms agar tidak berkedip', (WidgetTester tester) async {
-      await pumpApp(tester, skipSplash: false);
-      await tester.pump(const Duration(milliseconds: 300));
-      expect(find.byType(HomeScreen), findsNothing);
-      expect(find.text(AppStrings.tagline), findsOneWidget);
-      await tester.pump(const Duration(milliseconds: 500));
-      await tester.pump(const Duration(milliseconds: 400));
-      expect(find.byType(HomeScreen), findsOneWidget);
+      expect(find.byType(WelcomeScreen), findsOneWidget);
     });
 
     testWidgets('logo UNESA di kiri logo VISWA, sama tinggi, proporsi asli terjaga', (
       WidgetTester tester,
     ) async {
       await pumpApp(tester, skipSplash: false);
+      await settleReveal(tester);
       final List<Image> images = tester.widgetList<Image>(find.byType(Image)).toList();
       expect(images.length, 2);
       for (final Image image in images) {
@@ -94,13 +121,14 @@ void main() {
       expect((unesa.center.dy - viswa.center.dy).abs(), lessThan(0.5));
       expect(unesa.width / unesa.height, closeTo(1.0, 0.02));
       expect(viswa.width / viswa.height, closeTo(1491 / 1055, 0.02));
-      await tester.pump(const Duration(seconds: 2));
+      await finishSplash(tester);
     });
 
     testWidgets('susunan splash tidak bergeser saat gambar logo selesai didekode', (
       WidgetTester tester,
     ) async {
       await pumpApp(tester, skipSplash: false);
+      await settleReveal(tester);
       Rect lockup() => tester.getRect(find.byType(BrandLockup));
       Rect unesa() => tester.getRect(_logo('Logo Universitas Negeri Surabaya'));
       Rect viswa() => tester.getRect(_logo('Logo VISWA'));
@@ -136,7 +164,7 @@ void main() {
       )) {
         expect(render.opacity.value, 1.0);
       }
-      await tester.pump(const Duration(seconds: 2));
+      await finishSplash(tester);
     });
 
     for (final (ui.Size size, double scale) in <(ui.Size, double)>[
@@ -157,7 +185,7 @@ void main() {
           expect(screen.contains(unesa.topLeft) && screen.contains(unesa.bottomRight), isTrue);
           expect(screen.contains(viswa.topLeft) && screen.contains(viswa.bottomRight), isTrue);
           expect(unesa.right, lessThan(viswa.left));
-          await tester.pump(const Duration(seconds: 2));
+          await finishSplash(tester);
         },
       );
     }
@@ -169,7 +197,10 @@ void main() {
       await pumpApp(
         tester,
         bundle: bundle,
-        home: const SplashGate(timeout: Duration(seconds: 1)),
+        home: const SplashGate(
+          introDuration: Duration(milliseconds: 600),
+          timeout: Duration(seconds: 1),
+        ),
       );
       await tester.pump(const Duration(milliseconds: 1100));
       await tester.pump(const Duration(milliseconds: 400));
@@ -189,19 +220,28 @@ void main() {
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 700));
       await tester.pump(const Duration(milliseconds: 400));
-      expect(find.byType(HomeScreen), findsOneWidget);
+      expect(find.byType(WelcomeScreen), findsOneWidget);
     });
 
     testWidgets(
-      'bundle tanpa konten: kegagalan satu fitur tidak menjatuhkan aplikasi, Beranda tetap tampil',
+      'bundle tanpa konten: kegagalan satu fitur tidak menjatuhkan aplikasi, Beranda murid tetap tampil',
       (WidgetTester tester) async {
         final MemoryAssetBundle empty = MemoryAssetBundle(<String, Object>{});
-        await pumpApp(tester, bundle: empty, home: const SplashGate());
-        await tester.pump(const Duration(milliseconds: 700));
+        await pumpApp(
+          tester,
+          bundle: empty,
+          home: const SplashGate(introDuration: Duration(milliseconds: 300)),
+        );
+        await tester.pump(const Duration(milliseconds: 350));
+        await tester.pump(const Duration(milliseconds: 400));
+        expect(find.byType(WelcomeScreen), findsOneWidget);
+        await tester.tap(find.text(AppStrings.studentCardAction));
+        await tester.pump();
+        await settleFrames(tester);
         await tester.pump(const Duration(milliseconds: 400));
         expect(find.byType(HomeScreen), findsOneWidget);
-        expect(find.text('PPT & LKPD'), findsOneWidget);
-        expect(find.text('Latihan soal'), findsOneWidget);
+        expect(find.text('PPT & LKM'), findsOneWidget);
+        expect(find.text('Latihan soal berwaktu'), findsOneWidget);
       },
     );
 
@@ -210,13 +250,17 @@ void main() {
     ) async {
       final MemoryAssetBundle bundle = projectBundle();
       bundle.removeWhere((String path) => path.startsWith('assets/brand/'));
-      await pumpApp(tester, bundle: bundle, home: const SplashGate());
+      await pumpApp(
+        tester,
+        bundle: bundle,
+        home: const SplashGate(introDuration: Duration(milliseconds: 300)),
+      );
       await tester.pump(const Duration(milliseconds: 50));
       expect(find.text('UNESA'), findsOneWidget);
       expect(find.text(AppStrings.appName), findsWidgets);
-      await tester.pump(const Duration(milliseconds: 700));
+      await tester.pump(const Duration(milliseconds: 350));
       await tester.pump(const Duration(milliseconds: 400));
-      expect(find.byType(HomeScreen), findsOneWidget);
+      expect(find.byType(WelcomeScreen), findsOneWidget);
     });
   });
 
@@ -232,7 +276,7 @@ void main() {
           expect(find.widgetWithText(InkWell, mode.label), findsOneWidget, reason: mode.label);
         }
         expect(find.text('4 bank soal'), findsOneWidget);
-        expect(find.text('0 PPT · 0 LKPD'), findsOneWidget);
+        expect(find.text('0 PPT · 0 LKM'), findsOneWidget);
         expect(find.text(AppStrings.universityName), findsNothing);
       },
     );
@@ -436,7 +480,7 @@ void main() {
       await openTab(tester, AppStrings.navQuestions);
       await tester.tap(find.byType(InkWell).first);
       await settleFrames(tester, frames: 8);
-      expect(find.textContaining('Soal 1 /'), findsOneWidget);
+      expect(find.text('Mulai Latihan'), findsOneWidget);
       await openTab(tester, AppStrings.navQuestions);
       await settleFrames(tester, frames: 8);
       expect(find.byType(QuestionBankScreen), findsOneWidget);
@@ -485,12 +529,12 @@ void main() {
       await openTab(tester, AppStrings.navQuestions);
       await tester.tap(find.byType(InkWell).first);
       await settleFrames(tester, frames: 8);
-      expect(find.textContaining('Soal 1 /'), findsOneWidget);
+      expect(find.text('Mulai Latihan'), findsOneWidget);
 
       await tester.binding.handlePopRoute();
       await settleFrames(tester, frames: 8);
       expect(find.byType(QuestionBankScreen), findsOneWidget);
-      expect(find.textContaining('Soal 1 /'), findsNothing);
+      expect(find.text('Mulai Latihan'), findsNothing);
       expect(calls, isNot(contains('SystemNavigator.pop')));
     });
   });

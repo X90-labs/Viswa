@@ -14,13 +14,13 @@ void main() {
   final IntegrationTestWidgetsFlutterBinding binding =
       IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
-  testWidgets('materi PPT dan LKPD: kosong atau dapat dibuka dan dinavigasi', (
+  testWidgets('materi PPT dan LKM: kosong atau dapat dibuka dan dinavigasi', (
     WidgetTester tester,
   ) async {
     final Device device = Device(tester, binding);
     await device.prepareScreenshots();
     await tester.pumpWidget(const ViswaApp());
-    await device.waitFor(find.text(homeGreeting));
+    await device.enterStudent();
     await tester.tap(device.navItem(AppStrings.navMaterials));
     await device.waitFor(find.byType(MaterialsScreen));
 
@@ -37,7 +37,17 @@ void main() {
       }
 
       final String title = items.first['title']! as String;
-      final int pages = (items.first['pages']! as List<Object?>).length;
+      final Map<String, Object?> source = kind == MaterialKind.lkm
+          ? ((items.first['variants']! as Map<String, Object?>)['student']
+                    as Map<String, Object?>?) ??
+                <String, Object?>{}
+          : items.first;
+      if (source['pages'] == null) {
+        await device.waitFor(find.text('Versi murid belum tersedia.'));
+        await device.shot('m-${kind.wire}-varian-murid-kosong');
+        continue;
+      }
+      final int pages = (source['pages']! as List<Object?>).length;
       await device.waitFor(find.text(title));
       await device.shot('m-${kind.wire}-daftar');
       await device.press(find.text(title));

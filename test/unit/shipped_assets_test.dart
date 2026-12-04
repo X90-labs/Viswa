@@ -84,29 +84,33 @@ void main() {
     });
   });
 
-  group('materi PPT dan LKPD yang dibundel', () {
+  group('materi PPT dan LKM yang dibundel', () {
     for (final MaterialKind kind in MaterialKind.values) {
       test('manifest ${kind.name} valid dan setiap halamannya ada di bundel', () async {
         final MaterialManifest manifest = await MaterialsRepository(rootBundle, catalog).load(kind);
         expect(manifest.kind, kind);
         final Set<String> assets = await catalog.assets();
-        for (final MaterialItem item in manifest.items) {
-          expect(item.pages, isNotEmpty);
-          for (final String page in item.pages) {
-            expect(assets, contains(page));
+        for (final MaterialEntry entry in manifest.entries) {
+          expect(entry.variants, isNotEmpty);
+          for (final MaterialItem item in entry.variants.values) {
+            expect(item.pages, isNotEmpty);
+            for (final String page in item.pages) {
+              expect(assets, contains(page));
+            }
           }
         }
         final Map<String, Object?> raw =
             jsonDecode(await rootBundle.loadString(MaterialsRepository.manifestPath(kind)))
                 as Map<String, Object?>;
-        expect(raw['schemaVersion'], 1);
-        expect(raw['type'], kind.name);
+        expect(raw['schemaVersion'], kind == MaterialKind.lkm ? 2 : 1);
+        expect(raw['type'], kind.wire);
       });
     }
 
     test('folder sumber materi tersedia untuk alur persiapan', () {
       expect(File('materials_src/ppt/.gitkeep').existsSync(), isTrue);
-      expect(File('materials_src/lkpd/.gitkeep').existsSync(), isTrue);
+      expect(File('materials_src/lkm/student/.gitkeep').existsSync(), isTrue);
+      expect(File('materials_src/lkm/teacher/.gitkeep').existsSync(), isTrue);
       expect(File('tool/prepare_materials.py').existsSync(), isTrue);
       expect(File('tool/validate_assets.dart').existsSync(), isTrue);
     });
@@ -140,6 +144,56 @@ void main() {
           expect(image.width / image.height, closeTo(ratio, 0.01), reason: path);
         }
       }
+    });
+
+    test(
+      'avatar guru dan murid dibundel 1x sampai 4x, persegi, dan hampir seluruhnya buram',
+      () async {
+        expect(AppAssets.avatarTeacher, 'assets/brand/avatar-guru.png');
+        expect(AppAssets.avatarStudent, 'assets/brand/avatar-murid.png');
+        final AssetManifest manifest = await AssetManifest.loadFromAssetBundle(rootBundle);
+        for (final String name in <String>['avatar-guru.png', 'avatar-murid.png']) {
+          expect(manifest.listAssets(), contains('assets/brand/$name'));
+          final Set<double?> ratios = <double?>{
+            for (final AssetMetadata variant in manifest.getAssetVariants('assets/brand/$name')!)
+              variant.targetDevicePixelRatio,
+          };
+          expect(ratios, containsAll(<double>[2, 3, 4]), reason: name);
+          for (final int scale in <int>[1, 2, 3, 4]) {
+            final String path = scale == 1 ? 'assets/brand/$name' : 'assets/brand/$scale.0x/$name';
+            final ui.Image image = await decode(path);
+            expect(image.width, 112 * scale, reason: path);
+            expect(image.height, 112 * scale, reason: path);
+            final ByteData bytes = (await image.toByteData())!;
+            int visible = 0;
+            int solid = 0;
+            for (int i = 3; i < bytes.lengthInBytes; i += 4) {
+              final int alpha = bytes.getUint8(i);
+              if (alpha > 0) visible++;
+              if (alpha == 255) solid++;
+            }
+            expect(
+              solid / visible,
+              greaterThan(0.8),
+              reason: '$path tembus pandang di bagian dalam',
+            );
+            expect(bytes.getUint8(3), 0, reason: '$path sudut kiri atas harus transparan');
+            final int center = ((image.height ~/ 2) * image.width + image.width ~/ 2) * 4 + 3;
+            expect(bytes.getUint8(center), greaterThan(240), reason: '$path pusat harus buram');
+          }
+        }
+      },
+    );
+
+    test('avatar sumber asli tetap ada sebagai bahan varian', () async {
+      Future<(int, int)> size(String path) async {
+        final ui.Codec codec = await ui.instantiateImageCodec(File(path).readAsBytesSync());
+        final ui.Image image = (await codec.getNextFrame()).image;
+        return (image.width, image.height);
+      }
+
+      expect(await size('assets/images/guru-viswa.png'), (1310, 1200));
+      expect(await size('assets/images/murid-viswa.png'), (1310, 1200));
     });
 
     test('logo sumber asli tetap ada sebagai bahan varian', () async {

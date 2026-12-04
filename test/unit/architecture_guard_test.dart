@@ -261,4 +261,162 @@ void main() {
     ];
     expect(offenders, isEmpty);
   });
+
+  group('pengaman fitur peran dan kuis', () {
+    List<File> studentQuizFiles() => <File>[
+      for (final File file in _dartFiles('lib/features/question_bank/presentation/student'))
+        if (!file.path.endsWith('quiz_review_screen.dart') &&
+            !file.path.endsWith('quiz_result_screen.dart'))
+          file,
+      File('lib/features/question_bank/state/quiz_session.dart'),
+    ];
+
+    test('kode kuis murid sebelum tinjauan tidak menyentuh kunci jawaban atau pembahasan', () {
+      final RegExp key = RegExp(
+        r'correctOption|explanation|\.correct\b|QuizReviewItem|needsReview',
+      );
+      final List<String> offenders = <String>[
+        for (final File file in studentQuizFiles())
+          if (key.hasMatch(file.readAsStringSync())) _rel(file),
+      ];
+      expect(studentQuizFiles(), isNotEmpty);
+      expect(offenders, isEmpty);
+    });
+
+    test('layar hasil hanya memakai hitungan, bukan kunci jawaban', () {
+      final String result = File(
+        'lib/features/question_bank/presentation/student/quiz_result_screen.dart',
+      ).readAsStringSync();
+      expect(
+        RegExp(r'correctOption|explanation|QuizReviewItem|needsReview|\.items\b').hasMatch(result),
+        isFalse,
+      );
+      expect(result.contains('result.correct'), isTrue);
+    });
+
+    test('hanya layar tinjauan murid dan penampil guru yang menampilkan pembahasan', () {
+      final List<String> offenders = <String>[
+        for (final File file in _dartFiles('lib/features/question_bank/presentation'))
+          if (file.readAsStringSync().contains('.explanation') &&
+              !file.path.endsWith('quiz_review_screen.dart') &&
+              !file.path.endsWith('teacher_question_screen.dart'))
+            _rel(file),
+      ];
+      expect(offenders, isEmpty);
+    });
+
+    test('tidak ada penyimpanan atau serialisasi hasil kuis dan peran', () {
+      final RegExp persist = RegExp(
+        r'jsonEncode|File\(|Directory\(|RandomAccessFile|writeAsString|shared_preferences',
+      );
+      final List<String> offenders = <String>[
+        for (final String dir in <String>[
+          'lib/features/question_bank/state',
+          'lib/features/question_bank/presentation/student',
+          'lib/features/role',
+        ])
+          for (final File file in _dartFiles(dir))
+            if (persist.hasMatch(file.readAsStringSync())) _rel(file),
+        if (persist.hasMatch(
+          File('lib/features/question_bank/domain/quiz_models.dart').readAsStringSync(),
+        ))
+          'lib/features/question_bank/domain/quiz_models.dart',
+      ];
+      expect(offenders, isEmpty);
+    });
+
+    test('kode akses guru tidak dicatat, tidak dicetak, dan tidak punya nilai bawaan', () {
+      final List<File> files = <File>[
+        ..._dartFiles('lib/features/role'),
+        File('lib/app/app_services.dart'),
+      ];
+      final RegExp logging = RegExp(
+        r'debugPrint\(|print\(|developer\.log|FlutterError\.reportError',
+      );
+      final List<String> logged = <String>[
+        for (final File file in files)
+          if (logging.hasMatch(file.readAsStringSync())) _rel(file),
+      ];
+      expect(logged, isEmpty);
+
+      final RegExp withDefault = RegExp(r"VISWA_TEACHER_ACCESS_CODE'\s*,\s*defaultValue");
+      final List<String> defaults = <String>[
+        for (final File file in _dartFiles('lib'))
+          if (withDefault.hasMatch(file.readAsStringSync())) _rel(file),
+      ];
+      expect(defaults, isEmpty);
+
+      final List<String> readers = <String>[
+        for (final File file in _dartFiles('lib'))
+          if (file.readAsStringSync().contains('VISWA_TEACHER_ACCESS_CODE')) _rel(file),
+      ];
+      expect(readers, <String>['lib/features/role/domain/teacher_access.dart']);
+    });
+
+    test('pesan galat akses guru tidak memuat kode yang diketik', () {
+      final String screen = File(
+        'lib/features/role/presentation/teacher_access_screen.dart',
+      ).readAsStringSync();
+      expect(RegExp(r'\$\{?_code').hasMatch(screen), isFalse);
+      expect(screen.contains('_code.text'), isTrue);
+      expect(RegExp(r'label:\s*[^\n]*_code').hasMatch(screen), isFalse);
+    });
+
+    test('istilah tampilan: tidak ada LKPD di teks aplikasi', () {
+      final RegExp legacy = RegExp(r'LKPD');
+      final List<String> offenders = <String>[
+        for (final File file in _dartFiles('lib'))
+          if (legacy.hasMatch(file.readAsStringSync())) _rel(file),
+      ];
+      expect(offenders, isEmpty);
+    });
+
+    test('nama fitur Bank Soal dan pengenal semantik wajib tersedia', () {
+      final String strings = File('lib/core/strings.dart').readAsStringSync();
+      expect(strings.contains("navQuestions = 'Bank Soal'"), isTrue);
+      final String ids = File('lib/shared/widgets/semantic_id.dart').readAsStringSync();
+      for (final String id in <String>[
+        'welcome.student',
+        'welcome.teacher',
+        'teacher.access_code',
+        'teacher.submit_code',
+        'quiz.start',
+        'quiz.question',
+        'quiz.timer',
+        'quiz.answer.option_',
+        'quiz.answer.submit',
+        'quiz.next',
+        'quiz.finish',
+        'quiz.result.score',
+        'quiz.review',
+        'materials.lkm.student',
+        'materials.lkm.teacher',
+        'navigation.virtual_lab',
+      ]) {
+        expect(ids.contains("'$id"), isTrue, reason: id);
+      }
+    });
+
+    test('mesin suara Lab tidak lagi memanggil deinit langsung pada singleton bersama', () {
+      final String lab = File(
+        'lib/features/virtual_lab/engine/soloud_audio_engine.dart',
+      ).readAsStringSync();
+      expect(lab.contains('deinit()'), isFalse);
+      expect(lab.contains('SoLoudHost'), isTrue);
+    });
+
+    test('fisika dan jam simulasi Lab tidak mengimpor peran, kuis, atau efek suara', () {
+      final RegExp coupling = RegExp(r'features/role|features/question_bank|core/audio/sfx');
+      final List<String> offenders = <String>[
+        for (final String dir in <String>[
+          'lib/features/virtual_lab/physics',
+          'lib/features/virtual_lab/domain',
+          'lib/features/virtual_lab/rendering',
+        ])
+          for (final File file in _dartFiles(dir))
+            if (coupling.hasMatch(file.readAsStringSync())) _rel(file),
+      ];
+      expect(offenders, isEmpty);
+    });
+  });
 }

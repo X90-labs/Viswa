@@ -3,22 +3,34 @@
 Virtual Lab Gelombang Bunyi — aplikasi Flutter native untuk belajar gelombang bunyi, dikembangkan
 untuk Universitas Negeri Surabaya. Seluruh simulasi digambar langsung dengan `CustomPainter`
 dan berjalan sepenuhnya luring: tidak ada WebView, iframe, URL PhET, akun, server, maupun
-penyimpanan jawaban.
+penyimpanan jawaban. Aplikasi mengenal dua peran, Murid dan Guru, yang hanya disimpan di memori.
+
+## Alur aplikasi
+
+```text
+Peluncuran → perkenalan merek (UNESA + VISWA) → Selamat Datang di VisWa!
+           → pilih peran ─┬─ Murid → Beranda murid
+                          └─ Guru  → kode akses guru → Beranda guru
+```
+
+Peran hanya hidup di memori; tidak ada akun. Ganti peran lewat ikon di Beranda.
 
 ## Isi aplikasi
 
-| Tujuan | Isi |
-|---|---|
-| **Beranda** | Hero "Mulai Eksperimen", pintasan lima mode lab, kartu Materi dan Bank Soal dengan jumlah nyata dari manifest, logo UNESA dan VISWA berdampingan di header. |
-| **Virtual Lab** | Lima mode: Intro, Measure, Two Sources, Reflection, Air Pressure. Mulai/Jeda/Reset/Langkah T/4, kecepatan 0,25×/0,5×/1×, lencana perlambatan ×1000, nilai Diatur/Dihitung/Teramati, panel bantuan dengan persamaan dan Batasan Model, suara sinus opsional. |
-| **Materi** | Pembaca PPT dan LKPD dari gambar halaman lokal: geser halaman, zoom 1–4× (ketuk ganda 2,5×), ikhtisar halaman, indikator halaman, kontrol yang menyembunyikan diri di lanskap. |
-| **Bank Soal** | Bank soal pilihan ganda dari JSON berversi, validasi data, Periksa Jawaban, umpan balik + penjelasan, navigasi soal. Tanpa skor dan tanpa persistensi. |
+| Tujuan | Murid | Guru |
+|---|---|---|
+| **Beranda** | hero "Mulai Eksperimen", pintasan lima mode lab, kartu Materi dan Bank Soal dengan jumlah nyata dari manifest, lencana Mode Murid | sama, dengan lencana Mode Guru |
+| **Virtual Lab** | Lima mode: Intro, Measure, Two Sources, Reflection, Air Pressure. Mulai/Jeda/Reset/Langkah T/4, kecepatan 0,25×/0,5×/1×, nilai Diatur/Dihitung/Teramati, panel bantuan, suara sinus opsional | sama |
+| **Materi** | PPT dan **LKM versi murid** dari gambar halaman lokal: geser, zoom 1–4×, ikhtisar halaman | PPT dan **LKM versi guru**; "Versi guru belum tersedia." bila belum ada |
+| **Bank Soal** | kuis berwaktu (bawaan 20 detik per soal): pilih → kirim → lanjut; tanpa umpan balik benar/salah sampai selesai; hasil (nilai, benar, salah, tidak dijawab); tinjauan jawaban dengan pembahasan | penampil soal: kunci jawaban dan pembahasan langsung, navigasi soal, tanpa skor |
+| **Suara** | efek suara antarmuka (perkenalan, ketuk, pilih peran, selesai, waktu habis, benar/salah pada tinjauan) dengan tombol suara | sama |
 
 Status konten saat ini:
 
-- **Materi PPT dan LKPD belum ada.** Repositori tidak berisi berkas sumber, jadi manifest
-  sengaja kosong dan aplikasi menampilkan "Materi belum tersedia". Cara menambah materi ada di
-  [docs/alur-aset.md](docs/alur-aset.md).
+- **Materi PPT dan LKM belum ada.** Repositori tidak berisi berkas sumber, jadi manifest
+  sengaja kosong dan aplikasi menampilkan "Materi belum tersedia". Taruh berkas PPT/PDF dan LKM
+  (versi murid dan guru) sesuai [docs/alur-aset.md](docs/alur-aset.md), lalu jalankan
+  `python3 tool/prepare_materials.py`.
 - **34 soal di 4 bank adalah draf** yang disusun pengembang, bukan materi resmi. Soal wajib
   ditinjau guru sebelum dipakai di kelas. Skema ada di [docs/skema-soal.md](docs/skema-soal.md).
 
@@ -28,8 +40,13 @@ Prasyarat: Flutter 3.44 / Dart 3.12 (lihat `pubspec.yaml`), Android SDK untuk bu
 
 ```bash
 flutter pub get
-flutter run
+flutter run --dart-define=VISWA_TEACHER_ACCESS_CODE=<kode-guru-anda>
 ```
+
+`VISWA_TEACHER_ACCESS_CODE` **tidak boleh di-commit** dan tidak ada nilai bawaan: tanpa nilai ini
+akses guru gagal aman dengan pesan konfigurasi, sedangkan mode murid tetap berfungsi penuh. Kode
+yang tertanam pada aplikasi luring hanyalah gerbang kelas, bukan autentikasi kuat; lihat
+[docs/arsitektur.md](docs/arsitektur.md#kode-akses-guru).
 
 ## Pemeriksaan
 
@@ -39,53 +56,40 @@ flutter test
 dart run tool/validate_assets.dart
 ```
 
-Uji integrasi di emulator/perangkat Android (menyimpan tangkapan layar ke `build/screenshots`
-atau folder pada `VISWA_SCREENSHOT_DIR`):
-
-```bash
-flutter drive --driver=test_driver/integration_test.dart \
-  --target=integration_test/app_flow_test.dart -d <id-perangkat> \
-  --dart-define=VISWA_IT_SCREENSHOTS=true
-```
-
-- `app_flow_test.dart` — splash, Beranda, kelima mode Lab (Mulai/Jeda, ganti mode, kembali ke
-  Lab), Materi, menjawab satu soal, kembali ke Beranda.
-- `materials_flow_test.dart` — bila manifest kosong memeriksa "Materi belum tersedia"; bila
-  ada materi, membuka PPT (detail → Buka) dan LKPD, berpindah halaman dengan tombol dan geser,
-  zoom ketuk ganda dan setel ulang, lalu melompat lewat ikhtisar halaman.
-
-Tambahkan `--dart-define=VISWA_IT_AUDIO=true` untuk ikut menguji tombol suara. Langkah ini
-benar-benar memutar nada pada perangkat, jadi hanya aktifkan bila memang diinginkan.
+Uji integrasi dan E2E Appium di emulator/perangkat Android dijelaskan di
+[docs/pengujian.md](docs/pengujian.md).
 
 Build APK:
 
 ```bash
-flutter build apk --release
+flutter build apk --release --dart-define=VISWA_TEACHER_ACCESS_CODE=<kode-guru-anda>
 ```
 
 `applicationId` masih `com.example.app` dan APK rilis masih ditandatangani dengan kunci debug
-bawaan template. Keduanya harus diganti sebelum aplikasi didistribusikan.
+bawaan template. Keduanya harus diganti sebelum aplikasi didistribusikan; identitas aplikasi dan
+kepemilikan kunci tanda tangan perlu dikonfirmasi pemilik proyek terlebih dahulu.
 
 ## Struktur
 
 ```
 lib/
   app/                 ViswaApp, AppServices/AppScope, inisialisasi, shell 4 tujuan
-  core/                token desain, format angka Indonesia, kelas jendela, validasi data, teks UI
+  core/                token desain, jam (AppClock), efek suara, format angka, kelas jendela, validasi data, teks UI
   features/
-    onboarding/        splash
+    onboarding/        perkenalan merek (splash), layar sambutan, ilustrasi peran
+    role/              peran, kode akses guru, layar akses guru
     home/              beranda
     virtual_lab/       domain, physics (Dart murni), engine, rendering, widgets
     materials/         manifest, repositori, daftar, detail, pembaca halaman
-    question_bank/     model + parser, repositori, sesi soal, layar
+    question_bank/     model + parser, repositori, sesi kuis, layar murid dan guru
   shared/widgets/      latar organik, logo, kartu, banner, skeleton, state kosong/galat
 assets/
   brand/               logo ukuran tampilan 1×–4× (dibuat dari assets/images)
   images/              logo asli VISWA dan UNESA (sumber, tidak diubah)
   fonts/               Plus Jakarta Sans (OFL)
-  materials/ppt|lkpd/  manifest + gambar halaman hasil konversi
+  materials/ppt|lkm/   manifest + gambar halaman hasil konversi (lkm: varian student dan teacher)
   questions/           manifest + bank soal JSON
-materials_src/ppt|lkpd/  tempat berkas PPTX/PDF/DOCX sumber
+materials_src/ppt, lkm/student, lkm/teacher  tempat berkas PPTX/PDF/DOCX sumber
 tool/                  prepare_materials.py, make_brand_assets.py, make_app_icons.py, validate_assets.dart
 test/                  unit, rendering, widget
 integration_test/      alur lengkap di perangkat
@@ -93,9 +97,11 @@ integration_test/      alur lengkap di perangkat
 
 Penjelasan lebih lanjut:
 
-- [docs/arsitektur.md](docs/arsitektur.md) — lapisan, state, navigasi, siklus hidup simulasi, suara
+- [docs/arsitektur.md](docs/arsitektur.md) — lapisan, peran, kuis dan timer, navigasi, siklus hidup simulasi, suara
+- [docs/pengujian.md](docs/pengujian.md) — lapisan uji, perintah, E2E Appium, uji dengar manual
+- [docs/viswa-implementation-audit.md](docs/viswa-implementation-audit.md) — audit dan hasil implementasi
 - [docs/model-fisika.md](docs/model-fisika.md) — persamaan, asumsi, dan batasan tiap mode
-- [docs/alur-aset.md](docs/alur-aset.md) — konversi PPT/LKPD, logo, ikon aplikasi, validasi aset
+- [docs/alur-aset.md](docs/alur-aset.md) — konversi PPT/LKM, logo, ikon aplikasi, validasi aset
 - [docs/skema-soal.md](docs/skema-soal.md) — format JSON bank soal
 
 ## Lisensi pihak ketiga

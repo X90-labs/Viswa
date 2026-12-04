@@ -4,7 +4,7 @@ import 'package:app/core/asset_catalog.dart';
 import 'package:app/core/data_validation.dart';
 import 'package:app/features/question_bank/data/question_repository.dart';
 import 'package:app/features/question_bank/domain/question_models.dart';
-import 'package:app/features/question_bank/state/question_session.dart';
+import 'package:app/features/question_bank/state/question_navigator.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../helpers/memory_asset_bundle.dart';
@@ -394,7 +394,7 @@ void main() {
     );
   });
 
-  group('QuestionSession (memori saja)', () {
+  group('QuestionNavigator (penampil guru, tanpa sesi ujian)', () {
     QuestionBank bank() => QuestionDataParser.parseBank(
       questionBankJson(
         questions: <Map<String, Object?>>[
@@ -406,46 +406,8 @@ void main() {
       assetExists: _noAssets,
     );
 
-    test('memilih jawaban belum memeriksa, dan Periksa hanya aktif setelah memilih', () {
-      final QuestionSession s = QuestionSession(bank());
-      addTearDown(s.dispose);
-      expect(s.canCheck, isFalse);
-      s.check();
-      expect(s.isChecked(s.current), isFalse);
-
-      s.select('a');
-      expect(s.canCheck, isTrue);
-      expect(s.progressOf(s.current), AnswerProgress.selected);
-      expect(s.isCorrect(s.current), isNull);
-    });
-
-    test('setelah diperiksa jawaban terkunci dan status benar/salah tersedia', () {
-      final QuestionSession s = QuestionSession(bank());
-      addTearDown(s.dispose);
-      s.select('a');
-      s.check();
-      expect(s.progressOf(s.current), AnswerProgress.checked);
-      expect(s.isCorrect(s.current), isFalse);
-      s.select('b');
-      expect(s.selectedFor(s.current), 'a');
-      expect(s.canCheck, isFalse);
-
-      s.retry();
-      expect(s.progressOf(s.current), AnswerProgress.unanswered);
-      s.select('b');
-      s.check();
-      expect(s.isCorrect(s.current), isTrue);
-    });
-
-    test('opsi yang bukan milik soal ditolak', () {
-      final QuestionSession s = QuestionSession(bank());
-      addTearDown(s.dispose);
-      expect(() => s.select('z'), throwsArgumentError);
-      expect(s.selectedFor(s.current), isNull);
-    });
-
     test('navigasi sebelumnya, berikutnya, dan lompat langsung dengan batas yang aman', () {
-      final QuestionSession s = QuestionSession(bank());
+      final QuestionNavigator s = QuestionNavigator(bank());
       addTearDown(s.dispose);
       expect(s.hasPrevious, isFalse);
       s.previous();
@@ -462,31 +424,13 @@ void main() {
       expect(() => s.goTo(-1), throwsRangeError);
     });
 
-    test('jawaban per soal terpisah dan bertahan saat berpindah soal', () {
-      final QuestionSession s = QuestionSession(bank());
+    test('tidak menyimpan jawaban, skor, maupun status pemeriksaan', () {
+      final QuestionNavigator s = QuestionNavigator(bank());
       addTearDown(s.dispose);
-      s.select('c');
-      s.check();
-      s.next();
-      expect(s.progressOf(s.current), AnswerProgress.unanswered);
-      s.select('a');
-      s.previous();
-      expect(s.selectedFor(s.current), 'c');
-      expect(s.isChecked(s.current), isTrue);
-      s.next();
-      expect(s.selectedFor(s.current), 'a');
-      expect(s.isChecked(s.current), isFalse);
-    });
-
-    test('sesi per bank dibagikan selama aplikasi hidup dan dibersihkan saat clear', () {
-      final QuestionSessions sessions = QuestionSessions();
-      final QuestionBank b = bank();
-      final QuestionSession first = sessions.of(b);
-      first.select('a');
-      expect(identical(sessions.of(b), first), isTrue);
-      sessions.clear();
-      expect(identical(sessions.of(b), first), isFalse);
-      expect(sessions.of(b).selectedFor(sessions.of(b).current), isNull);
+      expect(s.current.id, 'q1');
+      s.goTo(2);
+      expect(s.current.correctOptionId, 'c');
+      expect(s.length, 3);
     });
   });
 }

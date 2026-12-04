@@ -14,6 +14,7 @@ class AppCard extends StatelessWidget {
     this.hero = false,
     this.semanticLabel,
     this.color,
+    this.identifier,
   });
 
   final Widget child;
@@ -22,6 +23,7 @@ class AppCard extends StatelessWidget {
   final bool hero;
   final String? semanticLabel;
   final Color? color;
+  final String? identifier;
 
   @override
   Widget build(BuildContext context) {
@@ -61,10 +63,13 @@ class AppCard extends StatelessWidget {
         container: true,
         button: onTap != null,
         label: semanticLabel,
+        identifier: identifier,
         excludeSemantics: true,
         onTap: onTap,
         child: content,
       );
+    } else if (identifier != null) {
+      content = Semantics(identifier: identifier, container: true, child: content);
     }
     return content;
   }

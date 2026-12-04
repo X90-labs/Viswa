@@ -11,27 +11,48 @@ import '../../features/virtual_lab/domain/experiment_mode.dart';
 import '../../features/virtual_lab/engine/experiment_controller.dart';
 import '../../features/virtual_lab/widgets/lab_screen.dart';
 import '../../shared/widgets/app_route.dart';
+import '../../shared/widgets/semantic_id.dart';
 import '../app_services.dart';
 
 class ShellDestination {
-  const ShellDestination(this.label, this.route, this.icon, this.selectedIcon);
+  const ShellDestination(this.label, this.route, this.icon, this.selectedIcon, this.identifier);
 
   final String label;
   final String route;
   final IconData icon;
   final IconData selectedIcon;
+  final String identifier;
 }
 
 const List<ShellDestination> kDestinations = <ShellDestination>[
-  ShellDestination(AppStrings.navHome, '/beranda', Icons.home_outlined, Icons.home_rounded),
-  ShellDestination(AppStrings.navLab, '/lab', Icons.science_outlined, Icons.science_rounded),
+  ShellDestination(
+    AppStrings.navHome,
+    '/beranda',
+    Icons.home_outlined,
+    Icons.home_rounded,
+    Sid.navHome,
+  ),
+  ShellDestination(
+    AppStrings.navLab,
+    '/lab',
+    Icons.science_outlined,
+    Icons.science_rounded,
+    Sid.navVirtualLab,
+  ),
   ShellDestination(
     AppStrings.navMaterials,
     '/materi',
     Icons.menu_book_outlined,
     Icons.menu_book_rounded,
+    Sid.navMaterials,
   ),
-  ShellDestination(AppStrings.navQuestions, '/soal', Icons.quiz_outlined, Icons.quiz_rounded),
+  ShellDestination(
+    AppStrings.navQuestions,
+    '/soal',
+    Icons.quiz_outlined,
+    Icons.quiz_rounded,
+    Sid.navPractice,
+  ),
 ];
 
 const int kHomeTab = 0;
@@ -171,10 +192,13 @@ class _AppShellState extends State<AppShell>
             onDestinationSelected: _select,
             destinations: <Widget>[
               for (final ShellDestination d in kDestinations)
-                NavigationDestination(
-                  icon: Icon(d.icon),
-                  selectedIcon: Icon(d.selectedIcon),
-                  label: d.label,
+                SemanticId(
+                  d.identifier,
+                  child: NavigationDestination(
+                    icon: Icon(d.icon),
+                    selectedIcon: Icon(d.selectedIcon),
+                    label: d.label,
+                  ),
                 ),
             ],
           ),
@@ -197,7 +221,7 @@ class _AppShellState extends State<AppShell>
                     NavigationRailDestination(
                       icon: Icon(d.icon),
                       selectedIcon: Icon(d.selectedIcon),
-                      label: Text(d.label),
+                      label: SemanticId(d.identifier, child: Text(d.label)),
                     ),
                 ],
               ),

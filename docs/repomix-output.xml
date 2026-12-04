@@ -44,7 +44,9 @@ alur-aset.md
 arsitektur.md
 audit.md
 model-fisika.md
+pengujian.md
 skema-soal.md
+viswa-implementation-audit.md
 </directory_structure>
 
 <files>
@@ -55,24 +57,36 @@ This section contains the contents of the repository's files.
 
 Aplikasi tidak membaca PPTX, DOCX, atau PDF saat berjalan. Materi dikonversi lebih dulu
 menjadi gambar PNG per halaman dan didaftarkan lewat manifest JSON, sehingga pembaca halaman
-bekerja luring, cepat, dan sama untuk PPT maupun LKPD.
+bekerja luring, cepat, dan sama untuk PPT maupun LKM.
 
-## Menambah materi PPT dan LKPD
+## Menambah materi: tempat menaruh berkas
 
 Prasyarat di komputer pengembang: Python 3, LibreOffice (`soffice`, untuk PPTX/DOCX/ODP/ODT),
 dan Poppler (`pdftoppm`). Dart dipakai untuk validasi otomatis setelah konversi.
 
-1. Letakkan berkas sumber:
-   - PPT: `materials_src/ppt/` — `.pptx`, `.ppt`, `.odp`, atau `.pdf`.
-   - LKPD: `materials_src/lkpd/` — `.pdf`, `.docx`, `.doc`, `.odt`, atau `.pptx`.
+| Materi | Letakkan berkas di | Format sumber |
+|---|---|---|
+| PPT (sama untuk murid dan guru) | `materials_src/ppt/` | `.pptx`, `.ppt`, `.odp`, `.pdf` |
+| LKM versi murid | `materials_src/lkm/student/` | `.pdf` (disarankan), `.docx`, `.doc`, `.odt`, `.pptx` |
+| LKM versi guru (dengan kunci jawaban dan pembahasan) | `materials_src/lkm/teacher/` | sama |
+| LKPD lama (kompatibilitas) | `materials_src/lkpd/` | dianggap **versi murid** saja |
+
+**Aturan pasangan LKM:** berkas murid dan guru yang **bernama sama** (tanpa ekstensi) dianggap satu
+LKM dengan dua varian, mis. `materials_src/lkm/student/gelombang-bunyi.pdf` dan
+`materials_src/lkm/teacher/gelombang-bunyi.pdf`. Bila hanya salah satu varian ada, skrip memberi
+peringatan, dan aplikasi menampilkan "Versi guru belum tersedia." (atau "Versi murid belum
+tersedia.") pada peran yang bersangkutan; varian lain tidak pernah dipakai sebagai pengganti.
+
+1. Letakkan berkas sumber sesuai tabel.
 2. (Opsional) Tambahkan berkas pendamping bernama sama berakhiran `.meta.json` untuk judul dan
-   deskripsi, misalnya `materials_src/ppt/gelombang-bunyi.meta.json`:
+   deskripsi, mis. `materials_src/lkm/student/gelombang-bunyi.meta.json`:
 
    ```json
-   { "title": "Gelombang Bunyi", "description": "Pengantar sifat gelombang bunyi." }
+   { "title": "LKM Gelombang Bunyi", "description": "Lembar kegiatan gelombang bunyi." }
    ```
 
-   Tanpa berkas ini judul diambil dari nama berkas.
+   Judul dan deskripsi diambil dari berkas murid, lalu guru bila murid tidak punya. Tanpa berkas
+   ini judul diambil dari nama berkas.
 3. Jalankan dari akar proyek:
 
    ```bash
@@ -85,19 +99,26 @@ dan Poppler (`pdftoppm`). Dart dipakai untuk validasi otomatis setelah konversi.
 
 Yang dilakukan skrip:
 
-- Mengonversi sumber ke PDF dengan LibreOffice tanpa antarmuka (profil sementara), lalu
-  merender tiap halaman dengan `pdftoppm` ke `assets/materials/<ppt|lkpd>/<id>/slide-001.png`
-  (PPT) atau `page-001.png` (LKPD). `id` berasal dari nama berkas (huruf kecil, tanda hubung).
-- Menulis ulang `assets/materials/<ppt|lkpd>/manifest.json`, termasuk `pageCount` dan
-  `aspectRatio` dari halaman pertama.
-- Menghapus folder materi yang sumbernya sudah tidak ada.
-- Memperbarui baris folder materi di `pubspec.yaml` (tepat di bawah entri manifest LKPD).
+- Mengonversi sumber ke PDF dengan LibreOffice tanpa antarmuka (profil sementara; PDF dipakai apa
+  adanya), lalu merender tiap halaman dengan `pdftoppm`:
+  - PPT: `assets/materials/ppt/<id>/slide-001.png`
+  - LKM: `assets/materials/lkm/<id>/student/page-001.png` dan `.../teacher/page-001.png`
+
+  `id` berasal dari nama berkas (huruf kecil, tanda hubung).
+- Menulis ulang `assets/materials/ppt/manifest.json` (skema 1) dan
+  `assets/materials/lkm/manifest.json` (skema 2), termasuk `pageCount` dan `aspectRatio` tiap
+  varian dari halaman pertamanya. Manifest `assets/materials/lkpd/manifest.json` lama tidak ditulis
+  ulang.
+- Menghapus folder materi (dan varian) yang sumbernya sudah tidak ada.
+- Memperbarui baris folder materi di `pubspec.yaml` (tepat di bawah entri manifest LKPD), satu
+  baris per folder varian.
 - Menjalankan `dart run tool/validate_assets.dart`; bila gagal, skrip keluar dengan kode 1.
 
 Skrip bersifat idempoten: menjalankannya lagi tanpa perubahan sumber menghasilkan aset yang
-sama.
+sama byte demi byte (diuji pada PDF sintetis). Skrip tidak membuat konten; tanpa berkas sumber
+manifest tetap kosong dan aplikasi menampilkan "Materi belum tersedia".
 
-### Skema manifest materi
+### Skema manifest PPT (skema 1)
 
 ```json
 {
@@ -110,22 +131,59 @@ sama.
       "description": "Pengantar sifat gelombang bunyi.",
       "pageCount": 12,
       "aspectRatio": 1.7778,
-      "pages": [
-        "assets/materials/ppt/gelombang-bunyi/slide-001.png"
-      ]
+      "pages": ["assets/materials/ppt/gelombang-bunyi/slide-001.png"]
     }
   ]
 }
 ```
 
-Aturan validasi: `schemaVersion` harus 1; `type` harus `ppt` atau `lkpd` sesuai folder; `id`
-unik dan `title` wajib; `pages` minimal satu dan setiap halaman harus ada di bundel;
-`pageCount` (opsional) harus sama dengan jumlah `pages`; `aspectRatio` (opsional) bilangan
-positif; `thumbnail` (opsional) harus aset yang ada. Halaman yang hilang saat aplikasi berjalan
-ditampilkan sebagai panel galat di halaman tersebut tanpa menutup pembaca.
+### Skema manifest LKM (skema 2)
 
-Saat ini kedua manifest berisi `"items": []` karena belum ada berkas sumber; aplikasi
-menampilkan "Materi belum tersedia".
+```json
+{
+  "schemaVersion": 2,
+  "type": "lkm",
+  "items": [
+    {
+      "id": "gelombang-bunyi",
+      "title": "LKM Gelombang Bunyi",
+      "description": "Lembar kegiatan gelombang bunyi.",
+      "variants": {
+        "student": {
+          "pageCount": 4,
+          "aspectRatio": 0.7498,
+          "pages": ["assets/materials/lkm/gelombang-bunyi/student/page-001.png"]
+        },
+        "teacher": {
+          "pageCount": 5,
+          "aspectRatio": 0.7498,
+          "pages": ["assets/materials/lkm/gelombang-bunyi/teacher/page-001.png"]
+        }
+      }
+    }
+  ]
+}
+```
+
+Aturan validasi (PPT dan LKM): `type` sesuai jenis; `id` unik dan `title` wajib; setiap halaman
+harus ada di bundel; `pageCount` (opsional) harus sama dengan jumlah `pages`; `aspectRatio`
+(opsional) bilangan positif; `thumbnail` (opsional) harus aset yang ada. Khusus LKM skema 2:
+`variants` wajib dan minimal satu dari `student`/`teacher`; kunci lain ditolak; `pages` di tingkat
+item ditolak (harus di dalam varian); tiap varian divalidasi sendiri-sendiri. Halaman yang hilang
+saat aplikasi berjalan ditampilkan sebagai panel galat di halaman tersebut tanpa menutup pembaca.
+
+### Kompatibilitas LKPD (skema 1)
+
+Manifest lama `assets/materials/lkpd/manifest.json` (`"type": "lkpd"`, `pages` di tingkat item)
+tetap terbaca: setiap itemnya dianggap **varian murid saja** (isi LKPD lama tidak dianggap kunci
+guru). Repositori menggabungkan manifest kanonik `lkm` dengan `lkpd` lama; bila id sama, manifest
+`lkm` yang dipakai. Folder dan manifest `lkpd` lama tidak dihapus.
+
+Saat ini ketiga manifest berisi `"items": []` karena belum ada berkas sumber.
+
+**Batasan keamanan:** karena aplikasi luring, halaman LKM guru ikut terbundel dalam APK. Aplikasi
+tidak pernah menampilkannya kepada murid, tetapi berkas dapat diekstrak dari APK. Jangan menaruh
+materi guru yang harus benar-benar rahasia di aset aplikasi ini.
 
 ## Logo
 
@@ -148,9 +206,23 @@ menampilkan "Materi belum tersedia".
 - Bila aset logo hilang, aplikasi menampilkan teks cadangan ("VISWA" / "UNESA") dan tetap
   berjalan.
 
+## Avatar peran
+
+- Layar sambutan memakai avatar guru dan murid di kartu peran, bukan ilustrasi ikon. Berkas asli
+  disimpan di `assets/images/guru-viswa.png` dan `assets/images/murid-viswa.png` (1310×1200, PNG
+  transparan) dan tidak dibundel.
+- Aplikasi memakai turunan persegi di `assets/brand/` (`avatar-guru.png`, `avatar-murid.png`;
+  varian 1×–4×, dasar 112 px) yang dibuat dengan `python3 tool/make_brand_assets.py --only avatars`.
+  Skrip butuh Pillow, numpy, dan scipy.
+- Skrip juga memperbaiki berkas asli: alpha bagian dalam yang tertahan di 252–253 dibuat penuh
+  (255), derau alpha di bawah 8 dibuang, dan bintik terpisah yang luasnya di bawah 1% komponen
+  terbesar dihapus (ada 18 bintik merah pada avatar guru). Bingkai potongan per avatar ada di
+  `AVATARS` pada skrip.
+- Bila avatar gagal dimuat, kartu menampilkan ikon cadangan dan tetap bisa dipilih.
+
 ## Ikon aplikasi
 
-Ikon peluncur semua platform dibuat dari logo asli `assets/images/logo.png` (bukan ikon bawaan
+Ikon peluncur semua platform (termasuk splash sistem Android 12+ yang memakai ikon adaptive) dibuat dari logo asli `assets/images/logo.png` (bukan ikon bawaan
 Flutter). Skrip memangkas tepi transparan logo, membuang bintik berpiksel hampir transparan
 (alfa di bawah 40), lalu menempatkan logo lengkap (lambang gelombang dan tulisan "VisWa") di
 atas latar putih, sama dengan latar aplikasi.
@@ -182,7 +254,7 @@ skrip sesudahnya.
 dart run tool/validate_assets.dart
 ```
 
-Memeriksa logo sumber dan turunan, font, kedua manifest materi beserta setiap halamannya,
+Memeriksa logo sumber dan turunan, font, manifest PPT, LKM, dan LKPD lama (bila ada) beserta setiap halaman semua varian (melaporkan varian murid/guru yang belum ada sebagai peringatan),
 manifest soal, setiap bank soal (skema, id, jumlah soal, kunci jawaban, gambar soal), serta
 bahwa semua berkas tersebut dideklarasikan di `pubspec.yaml`. Berkas bank yang tidak terdaftar
 di manifest dilaporkan sebagai peringatan. Kode keluar 0 bila valid, 1 bila ada galat.
@@ -196,10 +268,12 @@ di manifest dilaporkan sebagai peringatan. Kode keluar 0 bila valid, 1 bila ada 
 - Satu aplikasi Flutter native. Simulasi digambar dengan `CustomPainter`; tidak ada WebView,
   iframe, atau simulasi daring. `test/unit/architecture_guard_test.dart` memeriksa hal ini
   secara otomatis, bersama larangan warna mentah di luar `lib/core/design`, larangan akses
-  jaringan, larangan penyimpanan jawaban/akun/skor, dan larangan komentar di kode.
+  jaringan, larangan paket penyimpanan data, larangan komentar di kode, dan aturan khusus peran
+  dan kuis (lihat "Batas data" di bawah).
 - Tanpa kerangka state tambahan. State memakai `ChangeNotifier`, `ListenableBuilder`, dan
   `InheritedWidget` bawaan Flutter.
-- Dependensi runtime hanya `flutter`, `flutter_localizations`, dan `flutter_soloud`.
+- Dependensi runtime hanya `flutter`, `flutter_localizations`, dan `flutter_soloud`. Efek suara
+  antarmuka disintesis di Dart dan diputar lewat `flutter_soloud` yang sama.
 - Semua teks dan penjelasan untuk pengguna berbahasa Indonesia. Kode ditulis tanpa komentar;
   penjelasan teknis ada di dokumen ini.
 
@@ -207,28 +281,155 @@ di manifest dilaporkan sebagai peringatan. Kode keluar 0 bila valid, 1 bila ada 
 
 | Lapisan | Lokasi | Isi | Boleh bergantung pada |
 |---|---|---|---|
-| Domain | `features/*/domain` | model data, rentang parameter, parser JSON + validasi | Dart murni |
+| Domain | `features/*/domain` | model data, peran, skor, parser JSON + validasi | Dart murni |
 | Fisika | `virtual_lab/physics` | gelombang, interferensi, pemantulan, tekanan, pengukuran | Dart murni |
-| Engine | `virtual_lab/engine` | `SimulationClock`, `ExperimentController`, `AudioEngine` | domain, fisika, Flutter |
+| State | `features/*/state` | `RoleSession`, `TeacherAccessController`, `QuizSession` | domain, Flutter (`ChangeNotifier`) |
+| Engine | `virtual_lab/engine`, `core/audio` | `SimulationClock`, `ExperimentController`, mesin suara | domain, fisika, Flutter |
 | Rendering | `virtual_lab/rendering` | painter per mode, `WorldView`, palet ilmiah | fisika, desain |
 | Presentasi | `features/*/presentation`, `virtual_lab/widgets` | layar dan komponen | semua di atas |
 | Data | `features/*/data` | repositori aset dengan cache | domain, `AssetBundle` |
 
 Lapisan domain dan fisika tidak mengimpor Flutter maupun `dart:ui`; uji arsitektur menjaganya.
+Fisika, domain, dan painter Lab juga tidak boleh mengimpor peran, kuis, atau efek suara.
 
-## Aplikasi dan navigasi
+## Alur aplikasi
+
+```text
+Peluncuran
+  → SplashGate  (perkenalan merek ±2,2 dtk  ‖  AppInitializer, paralel)
+  → RoleGate
+        ├─ tanpa peran → WelcomeScreen
+        │       ├─ Murid → RoleSession.enterStudent()
+        │       └─ Guru  → TeacherAccessScreen → kode benar → RoleSession.enterTeacher()
+        └─ ada peran  → AppShell (satu-satunya shell; Lab dan tab dibagi kedua peran)
+```
 
 - `ViswaApp` membuat `AppServices` (bundle aset, `AssetCatalog`, repositori materi dan soal,
-  sesi soal, pabrik mesin suara) lalu menyediakannya lewat `AppScope`.
-- `SplashGate` menjalankan `AppInitializer`: membaca daftar aset (wajib), lalu memuat awal
-  manifest materi dan bank soal (kegagalan di sini hanya menjadi peringatan). Splash tampil
-  minimal 600 ms dan gagal terkendali setelah 8 detik dengan tombol Coba Lagi dan detail galat.
-  Logo dipramuat saat splash dimulai.
-- `AppShell` punya empat tujuan: Beranda, Virtual Lab, Materi, Bank Soal. Tiap tujuan memiliki
-  `Navigator` sendiri di dalam `IndexedStack`, sehingga posisi dan state tiap tab bertahan.
-  Lebar < 600 dp memakai `NavigationBar`; ≥ 600 dp memakai `NavigationRail` (diperluas mulai
-  840 dp). Tombol back Android menutup halaman di dalam tab dulu, lalu kembali ke Beranda; dari
-  Beranda tombol back menutup aplikasi.
+  `RoleSession`, `TeacherAccessController`, `QuizSessions`, `SfxController`, `AppClock`, pabrik
+  mesin suara Lab) lalu menyediakannya lewat `AppScope`. Saat dibuang, semua layanan ikut dibuang.
+- `SplashGate` memisahkan inisialisasi teknis dari perkenalan merek. `AppInitializer` membaca
+  daftar aset (wajib), lalu memuat awal manifest materi dan bank soal (kegagalan hanya menjadi
+  peringatan). Perkenalan merek memakai `introDuration` (2200 ms); dengan "kurangi animasi" aktif
+  menjadi 700 ms. Layar berpindah saat keduanya selesai, jadi inisialisasi yang cepat tidak
+  menahan lebih lama dari durasi perkenalan. Kegagalan terkendali setelah 8 detik dengan tombol
+  Coba Lagi dan detail galat. Logo dipramuat saat splash dimulai.
+- `RoleGate` mendengarkan `RoleSession`. Tanpa peran ia menampilkan `WelcomeScreen`; dengan
+  peran ia menampilkan satu `AppShell` (kunci `shell-<peran>`). Berganti peran membuang
+  `AppShell` lama, sehingga tidak pernah ada dua shell, dan state Lab dan kuis ikut terbuang.
+- `WelcomeScreen` tidak pernah berpindah otomatis. Dua kartu peran (Guru lebih dulu, lalu
+  Murid) dengan ilustrasi `CustomPainter`, tombol aksi, umpan balik tekan, animasi masuk
+  bertahap (nonaktif saat kurangi animasi), dan tombol suara.
+- `AppShell` punya empat tujuan: Beranda, Virtual Lab, Materi, Bank Soal. Tiap tujuan
+  memiliki `Navigator` sendiri di dalam `IndexedStack`. Lebar < 600 dp memakai `NavigationBar`;
+  ≥ 600 dp memakai `NavigationRail` (diperluas mulai 840 dp). Tombol back Android menutup halaman
+  di dalam tab dulu, lalu kembali ke Beranda; dari Beranda tombol back menutup aplikasi.
+  Ganti peran tersedia di Beranda (ikon dengan dialog konfirmasi), bukan lewat tombol back.
+
+## Peran
+
+- `UserRole { student, teacher }` (domain murni). `RoleSession` menyimpan peran aktif hanya di
+  memori dan menjalankan `onRoleCleared` saat peran dilepas atau berganti; `AppServices`
+  memakainya untuk membuang sesi kuis aktif dan mengembalikan layar kode guru ke keadaan awal.
+- Perbedaan murid dan guru ditentukan di tingkat presentasi dan data, bukan sekadar menyembunyikan
+  label:
+
+| Area | Murid | Guru |
+|---|---|---|
+| Bank Soal | pengantar → kuis berwaktu → hasil → tinjauan | penampil soal: kunci dan pembahasan langsung, tanpa timer, skor, atau sesi |
+| LKM | hanya `variants.student` | hanya `variants.teacher` |
+| Virtual Lab, PPT | sama | sama |
+| Beranda | "Halo! Siap eksplorasi bunyi?" + lencana Mode Murid | "Halo, Guru! …" + lencana Mode Guru |
+
+### Kode akses guru
+
+- `TeacherAccessCodeVerifier` (domain) dapat disuntikkan. Implementasi produksi
+  `ConfiguredCodeVerifier.fromEnvironment()` membaca `--dart-define=VISWA_TEACHER_ACCESS_CODE`
+  dan membandingkan dalam waktu tetap terhadap panjang. Tidak ada nilai bawaan. Tanpa
+  konfigurasi, layar kode menampilkan pesan konfigurasi dan akses selalu gagal aman.
+- `TeacherAccessController` (hidup di `AppServices`, bukan di layar) memegang status
+  (`idle/verifying/empty/denied/locked/notConfigured/granted`), jeda pemeriksaan minimum 350 ms,
+  dan pembatas percobaan: 5 salah → kunci 30 detik, berlipat dua tiap putaran, maksimum 5 menit,
+  memakai `AppClock` yang dapat disuntikkan. Kode kosong tidak mengurangi percobaan. Keluar dari
+  peran guru mengembalikan status ke `idle` tetapi tidak menghapus kunci, sehingga memasuki guru
+  selalu meminta kode lagi dan keluar-masuk tidak mereset hitungan.
+- Kode tidak dicatat, tidak dicetak, tidak muncul di pesan galat, dan hanya dibaca di satu
+  berkas (uji arsitektur menjaganya).
+- **Keterbatasan:** kode yang tertanam pada biner luring adalah gerbang kelas, bukan autentikasi.
+  Pihak yang menguasai berkas APK dapat mengekstraknya, dan semua aset (termasuk kunci jawaban dan
+  halaman LKM guru) ada di bundel aplikasi tanpa enkripsi. Jangan menganggap konten guru
+  terlindungi secara kriptografis. Pengamanan sesungguhnya memerlukan server dan akun, yang di luar
+  lingkup aplikasi luring ini.
+
+## Kuis Bank Soal (murid)
+
+Fitur ini sebelumnya bernama "Bank Soal". Rute internal `/soal` tidak diubah.
+
+### Mesin status `QuizSession`
+
+```text
+ready ──start()──▶ answering ──submit()──▶ submitted ──next()──▶ answering … ──▶ completed
+                       │                                               ▲
+                       └──waktu habis──▶ timedOut ──(jeda notifikasi)──┘
+```
+
+- `QuizSession` memisahkan konten (`QuizQuestionView`, tanpa kunci jawaban), pilihan
+  (`select`), pengiriman (`submit`, mengunci jawaban dan menghentikan timer), timer, skor
+  (`QuizScoring.evaluate`), hasil (`QuizResult`), dan tinjauan (`QuizReviewItem`).
+- Selama `answering` dan `submitted`, widget murid hanya menerima `QuizQuestionView`. `result`
+  bernilai `null` sampai fase `completed`; kunci dan pembahasan baru ada di `QuizResult.items`.
+  Uji arsitektur melarang kode kuis murid (kecuali layar tinjauan) menyebut `correctOption`,
+  `explanation`, atau `QuizReviewItem`.
+- Tidak ada umpan balik benar/salah sebelum selesai. Setelah kirim hanya tampil konfirmasi netral
+  yang mengunci jawaban. Pilihan yang belum dikirim saat waktu habis dihitung tidak dijawab.
+- `QuizEvent` (`started/submitted/timedOut/advanced/completed`) disalurkan lewat `Stream`
+  sinkron; layar memakainya untuk bunyi dan berpindah ke hasil.
+
+### Timer
+
+- Berbasis selisih jam monoton (`AppClock.now()`, `Stopwatch`), bukan jumlah tick:
+  sisa = anggaran − (sekarang − waktuMulai). Pencacah `Timer.periodic` (200 ms) hanya memeriksa dan
+  memperbarui `remainingSeconds` (`ValueListenable<int>`) bila detik tampil berubah.
+- Hanya satu pegangan timer aktif pada satu waktu; kirim, selesai, `dispose`, dan `pause`
+  membatalkannya. Callback susulan setelah `dispose` diabaikan.
+- Siklus hidup: aplikasi ke latar belakang memanggil `pause()` (sisa waktu disimpan, tidak ada
+  timer berjalan), kembali ke latar depan memanggil `resume()`. Tidak ada suara yang diputar ulang
+  saat kembali.
+- Durasi bawaan 20 detik (`QuizConfig.defaultSeconds`). Dapat diubah lewat
+  `--dart-define=VISWA_QUIZ_SECONDS=<1..600>` (di luar rentang kembali ke 20); dipakai untuk uji
+  otomatis, bukan produksi.
+- Keluar saat kuis berjalan (tombol silang atau back) meminta konfirmasi; "Keluar" membuang sesi.
+
+### Skor
+
+`Nilai = jawaban benar ÷ jumlah soal × 100`; soal tidak dijawab dihitung salah. Tampilan
+membulatkan ke bilangan bulat terdekat (`QuizResult.roundedScore`, mis. 7/9 → 78); nilai
+sebenarnya ada di `QuizResult.score`. Hasil menampilkan benar, salah, tidak dijawab, total, dan
+cincin nilai; tinjauan memakai stepper dengan grid nomor yang diberi tanda ✓ / ✗ / –.
+
+### Batas data
+
+Jawaban, hasil, peran, dan timer hanya hidup di memori selama sesi (`QuizSessions` menyimpan paling
+banyak satu sesi aktif). Tidak ada penyimpanan, akun, jaringan, atau riwayat. Yang diizinkan:
+peran, jawaban, dan hasil dalam memori serta status timer sementara. Yang tetap dilarang dan diuji:
+paket penyimpanan, serialisasi hasil, jaringan, dan riwayat jawaban.
+
+## Penampil guru
+
+`QuestionNavigator` hanya menyimpan indeks soal. Layar guru menampilkan soal, opsi dengan kunci
+ditandai, kartu jawaban benar, dan penjelasan sekaligus, dengan navigasi Sebelumnya/Berikutnya dan
+grid nomor. Tidak membuat `QuizSession`, tidak menghitung skor, tidak ada timer.
+
+## Materi dan LKM
+
+- `MaterialKind` kini `ppt` dan `lkm`. `MaterialEntry` memetakan peran ke `MaterialItem`
+  (halaman yang sudah terpilih). PPT sama untuk kedua peran; LKM memakai `variants.student` dan
+  `variants.teacher`.
+- Varian yang belum ada tidak pernah digantikan varian lain: kartu menampilkan "Versi guru belum
+  tersedia." atau "Versi murid belum tersedia." dan tidak dapat dibuka. Uji widget memastikan
+  bundel aset varian lain tidak pernah dibaca.
+- Manifest `lkpd` skema 1 (lama) tetap terbaca dan dianggap varian murid saja. Repositori
+  menggabungkan `assets/materials/lkm/manifest.json` (kanonik) dengan manifest `lkpd` lama bila ada;
+  id yang sama dimenangkan manifest kanonik. Detail skema ada di [alur-aset.md](alur-aset.md).
 
 ## Virtual Lab
 
@@ -244,6 +445,7 @@ Lapisan domain dan fisika tidak mengimpor Flutter maupun `dart:ui`; uji arsitekt
     sebelumnya berjalan. Suara tidak pernah menyala lagi otomatis.
   - Aplikasi ke latar belakang: jam dijeda dan suara dimatikan.
   - Ganti mode: jam di-reset, pulsa dihapus, suara dimatikan.
+  - Ganti peran: `AppShell` dibuang bersama `ExperimentController`; Lab mulai dalam keadaan diam.
 - Tata letak:
   - Kompak (< 600 dp): kanvas di atas, kontrol di bawah. Bila tinggi ≥ 620 dp dan skala teks
     ≤ 130%, kanvas dan tombol pemutaran disematkan; sisanya bergulir.
@@ -264,15 +466,39 @@ Lapisan domain dan fisika tidak mengimpor Flutter maupun `dart:ui`; uji arsitekt
 
 ## Suara
 
-- Antarmuka `AudioEngine`; implementasi `SoLoudAudioEngine` memakai `flutter_soloud`
-  (`WaveForm.sin`). Mesin diinisialisasi saat tombol suara pertama kali ditekan.
-- Volume master 0,35, frekuensi 100–2000 Hz, fade 40 ms saat menyala/mati.
-- Nada per mode: Intro dan Air Pressure satu nada (gain mengikuti amplitudo), Measure satu
-  nada, Two Sources dua nada (gain dibagi dua suara), Reflection tanpa suara.
-- Bila inisialisasi gagal, tombol menjadi "Suara tidak tersedia" dan simulasi visual tetap
-  berjalan.
-- Uji otomatis memakai `FakeAudioEngine`. Uji integrasi di emulator memastikan status
-  "Suara aktif" tercapai, tetapi keluaran bunyi tidak dinilai dengan pendengaran.
+Dua jalur terpisah yang berbagi satu mesin `flutter_soloud`:
+
+| Jalur | Kelas | Tujuan |
+|---|---|---|
+| Nada Lab | `AudioEngine` / `SoLoudAudioEngine` | nada sinus kontinu per mode, dikendalikan `ExperimentController` |
+| Efek antarmuka | `SfxEngine` / `SoLoudSfxEngine`, `SfxController` | efek singkat sekali putar |
+
+- `SoLoudHost` menghitung referensi ke singleton `SoLoud`: `init` sekali, `deinit` hanya saat
+  pemakai terakhir melepas. Sebelumnya `SoLoudAudioEngine.dispose()` memanggil `deinit()` langsung,
+  yang akan mematikan efek suara setiap kali `AppShell` dibuang (mis. saat ganti peran).
+  Volume master 0,35 diatur host.
+- Nada Lab tidak berubah: frekuensi 100–2000 Hz, fade 40 ms, satu nada (Intro, Measure, Air
+  Pressure) atau dua nada (Two Sources), Reflection tanpa suara. Bila inisialisasi gagal, tombol
+  menjadi "Suara tidak tersedia" dan visual tetap berjalan.
+- Efek antarmuka (`SfxEvent`): `intro`, `transition`, `tap`, `roleSelect`, `correct`,
+  `incorrect`, `timeout`, `complete`. `SfxSynth` merender WAV PCM16 mono 22,05 kHz di memori
+  (nada sinus + harmonik kedua, envelope serangan/peluruhan, puncak dinormalisasi ke 0,8, semuanya
+  < 1,5 detik, deterministik). Tidak ada berkas audio dan tidak ada dependensi baru. Nada benar
+  naik, nada salah turun lembut, bukan buzzer.
+- `SfxController`: aktif secara bawaan dengan volume 0,8; inisialisasi malas dan aman gagal
+  (tanpa perangkat audio aplikasi tetap berjalan); hanya satu efek pada satu waktu (permintaan
+  yang menunggu inisialisasi digantikan yang terbaru dan `SoLoudSfxEngine` menghentikan efek
+  sebelumnya); mati → tidak ada suara; aplikasi ke latar belakang → `suspend()` menghentikan dan
+  memblokir suara, kembali ke latar depan tidak memutar ulang apa pun.
+- Tombol suara ada di sambutan, Beranda, Bank Soal, pengantar, dan kuis. Pengaturan hanya di
+  memori.
+- **Bunyi benar/salah tidak dimainkan selama kuis**, karena itu membocorkan jawaban. Selama kuis
+  hanya `tap` (kirim, lanjut) dan `timeout`; bunyi `complete` saat hasil tampil; `correct`/`incorrect`
+  hanya saat melihat tiap soal pada tinjauan. Bunyi perkenalan diputar sekali di splash dan itu
+  satu-satunya suara otomatis; ia mengikuti pengaturan suara.
+- Uji otomatis memakai `FakeAudioEngine` dan `FakeSfxEngine`. Uji integrasi dan Appium hanya dapat
+  membuktikan bahwa efek dipicu; kelayakan dan keterdengaran bunyi memerlukan uji dengar manual
+  (lihat [pengujian.md](pengujian.md)).
 
 ## Data dan galat
 
@@ -284,23 +510,37 @@ Lapisan domain dan fisika tidak mengimpor Flutter maupun `dart:ui`; uji arsitekt
 - `AsyncContent` menampilkan skeleton, lalu konten atau galat. Batas waktu 5 detik berubah
   menjadi galat yang dapat dicoba lagi; hasil percobaan lama diabaikan.
 - Bank soal yang rusak tidak menjatuhkan daftar: bank lain tetap bisa dibuka dan bank yang rusak
-  menampilkan detail masalah.
+  menampilkan detail masalah. Manifest LKM yang rusak hanya menjatuhkan tab LKM; tab PPT tetap
+  berfungsi.
 
-## Desain
+## Desain dan aksesibilitas
 
 Token warna, tipografi, spacing, radius, ukuran, bayangan, breakpoint, dan motion ada di
 `lib/core/design`. `test/unit/design_system_test.dart` mencocokkan nilai token dengan
 spesifikasi dan menghitung kontras WCAG. `test/widget/organic_contrast_test.dart` memeriksa
-bahwa setiap teks yang tergambar di atas latar organik (splash, Beranda, daftar Materi, daftar
-Bank Soal) memenuhi 4,5:1 (3:1 untuk teks besar) dan logo tidak berada di atas biru pekat, pada
-12 kombinasi ukuran layar dan skala teks, termasuk di setiap posisi gulir.
+bahwa setiap teks yang tergambar di atas latar organik memenuhi 4,5:1 (3:1 untuk teks besar) dan
+logo tidak berada di atas biru pekat, pada 12 kombinasi ukuran layar dan skala teks.
 
-Di Beranda latar organik ikut bergulir bersama konten dan ruang di bawah bentuk kiri-bawah
-dicadangkan, sehingga tidak ada teks atau logo yang berhenti di atas bentuk berwarna pekat.
-Logo UNESA dan logo VISWA selalu tampil berdampingan lewat `BrandLockup` (UNESA di kiri,
-dipisah garis tipis): 96 px di splash dan 32 px di header Beranda. Splash dan Beranda tidak
-memuat teks nama universitas; nama itu tetap terbaca pembaca layar lewat label logo UNESA
-("Logo Universitas Negeri Surabaya").
+Di Beranda latar organik ikut bergulir bersama konten. Logo UNESA dan logo VISWA selalu tampil
+berdampingan lewat `BrandLockup` (UNESA di kiri, dipisah garis tipis).
+
+- **Semantik:** kontrol penting memakai `Semantics.identifier` stabil lewat `SemanticId` dan
+  konstanta `Sid` (`lib/shared/widgets/semantic_id.dart`), mis. `welcome.student`,
+  `welcome.teacher`, `teacher.access_code`, `teacher.submit_code`, `quiz.start`, `quiz.question`,
+  `quiz.timer`, `quiz.answer.option_a`, `quiz.answer.submit`, `quiz.next`, `quiz.finish`,
+  `quiz.result.score`, `quiz.review`, `materials.lkm.student`, `materials.lkm.teacher`,
+  `navigation.virtual_lab`. Pengenal ini tampil sebagai `resource-id` Android untuk otomasi.
+- **Pembaca layar:** progres soal dan konfirmasi jawaban memakai `liveRegion`. Hitung mundur tidak
+  diumumkan tiap detik; hanya sisa 10 dan 5 detik serta waktu habis yang diumumkan. Label timer
+  tetap dapat dibaca kapan saja.
+- **Gerak:** `AppMotion.resolve` dan `MediaQuery.disableAnimations` meniadakan animasi masuk,
+  pengungkapan logo, cincin nilai, dan transisi bila "kurangi animasi" aktif.
+- **Tata letak sempit:** pada layar sempit atau teks sangat besar, tombol Kirim/Lanjut bergulir
+  bersama konten sementara timer tetap tersemat; header membungkus, bukan meluap.
+
+## Pengujian
+
+Lihat [pengujian.md](pengujian.md) untuk perintah, lapisan uji, dan skenario E2E Appium.
 </file>
 
 <file path="audit.md">
@@ -310,6 +550,7 @@ memuat teks nama universitas; nama itu tetap terbaca pembaca layar lewat label l
 **Cakupan:** repositori VISWA (Flutter) pada direktori root — `lib/`, `test/`, `tool/`, `assets/`, `docs/`, `integration_test/`
 **Metode:** pembacaan langsung seluruh `lib/` (118 berkas Dart, ±12.000 baris), berkas `docs/` yang ada, manifest aset, lalu verifikasi dengan menjalankan `flutter analyze`, `flutter test`, dan `dart run tool/validate_assets.dart`.
 **Kode bukti:** klaim bertanda *(kode)* menunjuk berkas yang dibaca; klaim bertanda *(jalankan)* menunjuk perintah yang benar-benar dieksekusi pada audit ini.
+**Catatan:** dokumen ini adalah *foto keadaan sebelum* fitur peran, Bank Soal, LKM, dan efek suara ditambahkan. Keadaan terkini ada di [arsitektur.md](arsitektur.md) dan [viswa-implementation-audit.md](viswa-implementation-audit.md).
 **Status hasil audit:** COMPLETE_WITH_WARNINGS — audit selesai; temuan dan keterbatasan ada di §9–§11. Tidak ada perubahan kode yang dilakukan.
 
 ---
@@ -971,11 +1212,129 @@ nada; Two Sources: dua nada f₁ dan f₂, sehingga pelayangan terdengar bila be
 Kenyaringan dibatasi (volume master 0,35) dan bukan representasi tingkat tekanan bunyi nyata.
 </file>
 
+<file path="pengujian.md">
+# Pengujian VISWA
+
+## Lapisan uji
+
+| Lapisan | Lokasi | Cakupan |
+|---|---|---|
+| Unit | `test/unit` | peran, verifier dan pembatas kode guru, skor kuis, `QuizSession` + timer palsu, parser materi (skema 1/2/lkpd), sintesis efek suara, `SoLoudHost`, pengaman arsitektur, fisika Lab |
+| Rendering | `test/rendering` | painter Lab |
+| Widget | `test/widget` | sambutan, akses guru, ganti peran, kuis murid, hasil, tinjauan, penampil guru, LKM murid/guru, kontras, responsif |
+| Integrasi Flutter | `integration_test` | alur utama di perangkat (`app_flow_test`, `materials_flow_test`, `teacher_flow_test`) |
+| E2E perangkat | Appium MCP | alur nyata di emulator; skenario di bawah |
+
+Alat bantu uji: `FakeClock` (timer deterministik tanpa menunggu), `FakeSfxEngine`,
+`FakeAudioEngine`, `MemoryAssetBundle`, dan `pumpApp(... role:, clock:, quizConfig:, teacherVerifier:)`.
+
+## Perintah
+
+```bash
+flutter analyze lib test tool integration_test test_driver
+flutter test
+dart run tool/validate_assets.dart
+
+flutter test test/unit/quiz_session_test.dart
+flutter test test/widget/questions_flow_test.dart
+```
+
+### Uji integrasi di perangkat
+
+```bash
+flutter drive --driver=test_driver/integration_test.dart \
+  --target=integration_test/app_flow_test.dart -d <id-perangkat> \
+  --dart-define=VISWA_IT_SCREENSHOTS=true
+
+flutter drive --driver=test_driver/integration_test.dart \
+  --target=integration_test/teacher_flow_test.dart -d <id-perangkat> \
+  --dart-define=VISWA_TEACHER_ACCESS_CODE=<kode-uji> \
+  --dart-define=VISWA_IT_TEACHER_CODE=<kode-uji>
+```
+
+`teacher_flow_test` dilewati bila `VISWA_IT_TEACHER_CODE` kosong. Tambahkan
+`--dart-define=VISWA_IT_AUDIO=true` untuk ikut menguji tombol suara Lab (memutar nada sungguhan).
+
+## E2E Appium MCP
+
+Alat Appium tidak ditambahkan ke runtime aplikasi; ia mengendalikan APK dari luar lewat
+UiAutomator2. Flutter menampilkan pohon semantiknya sebagai pohon aksesibilitas Android, sehingga
+`Semantics.identifier` menjadi `resource-id` dan label menjadi `content-desc` (strategi
+`accessibility id` dan `id`). Driver Flutter khusus tidak diperlukan.
+
+Build APK uji dengan kode uji sekali pakai dan timer yang dikendalikan:
+
+```bash
+flutter build apk --debug \
+  --dart-define=VISWA_TEACHER_ACCESS_CODE=<kode-uji-acak> \
+  --dart-define=VISWA_QUIZ_SECONDS=20      # produksi: 20; uji cepat: 2
+```
+
+Build rilis dengan kode guru produksi. Berkas `dart_defines.local.json` diabaikan git dan berisi
+`VISWA_TEACHER_ACCESS_CODE`; jangan di-commit.
+
+```bash
+flutter build apk --release --dart-define-from-file=dart_defines.local.json
+```
+
+Catatan penting dari pelaksanaan:
+
+- `applicationId` template (`com.example.app`) dipakai banyak proyek lokal. Appium **melewati
+  pemasangan** bila paket dengan versi yang sama sudah terpasang, sehingga yang diuji bisa aplikasi
+  lain. Pakai AVD yang bersih dan `appium:enforceAppInstall: true`, dan periksa `lastUpdateTime`
+  paket sebelum menguji.
+- Emulator tanpa GPU (swiftshader) lambat saat start dingin: layar hitam beberapa detik, lalu
+  splash sistem, lalu intro Flutter. Ini bukan galat aplikasi.
+- Jangan mencetak kode uji ke log atau laporan.
+
+### Skenario
+
+| Kode | Skenario | Pengenal utama |
+|---|---|---|
+| A | Start: intro merek, logo UNESA dan VISWA, sambutan | `welcome.student`, `welcome.teacher` |
+| B | Masuk murid, Lab, Materi, LKM, Bank Soal; fitur guru tidak terjangkau | `navigation.*`, `role.badge` |
+| C | Akses guru: kosong, salah, berulang kali salah (kunci), kode benar, kembali | `teacher.access_code`, `teacher.submit_code`, `teacher.access_error` |
+| D | Kuis murid lengkap: pengantar, soal, kirim, timeout, hasil, tinjauan | `quiz.*` |
+| E | Penampil guru: kunci dan pembahasan langsung | `teacher.question`, `teacher.correct_answer`, `teacher.explanation` |
+| F | LKM: pemisahan varian murid dan guru, varian hilang | `materials.lkm.student`, `materials.lkm.teacher` |
+| G | Regresi Virtual Lab: lima mode, Mulai/Jeda/Reset, ganti tab, latar belakang | `navigation.virtual_lab` |
+| H | Suara: tombol suara, mute, latar belakang | `sound.toggle` |
+| I | Responsif dan siklus hidup: rotasi, teks besar, back, latar belakang, ganti peran | — |
+
+Hasil dan bukti ada di `artifacts/viswa-e2e/` (`screenshots/`, `logs/`, `reports/e2e-report.md`).
+
+## Yang tidak dapat dibuktikan otomatis
+
+- **Kualitas dan keterdengaran bunyi.** Appium dan uji unit hanya membuktikan bahwa efek dipicu pada
+  peristiwa yang benar, tidak terjadi saat mati atau di latar belakang, dan gagal dengan aman.
+  Emulator headless dijalankan tanpa audio.
+- **Uji dengar manual (wajib sebelum rilis)**, di perangkat nyata dengan volume media sedang:
+  1. Buka aplikasi: bunyi perkenalan lembut, tidak mengagetkan, hanya sekali.
+  2. Ketuk tombol dan pilih peran: klik pendek dan konfirmasi lembut.
+  3. Selesaikan kuis: tidak ada bunyi benar/salah selama kuis; bunyi waktu habis lembut; bunyi
+     selesai positif saat hasil tampil.
+  4. Pada tinjauan: nada naik (benar) dan nada turun lembut (salah), bukan buzzer.
+  5. Matikan suara: semua efek senyap. Pindahkan aplikasi ke latar belakang: tidak ada suara dan
+     tidak ada bunyi susulan saat kembali.
+  6. Pastikan nada Lab (Virtual Lab) tetap bekerja dan tidak terputus oleh efek.
+</file>
+
 <file path="skema-soal.md">
 # Skema JSON bank soal
 
-Bank soal berada di `assets/questions/`. Satu manifest mendaftar semua bank; setiap bank adalah
-satu berkas JSON. Aplikasi tidak menyimpan jawaban, tidak memberi skor, dan tidak memakai akun.
+Bank soal berada di `assets/questions/` dan dipakai oleh fitur **Bank Soal**. Satu manifest mendaftar semua bank; setiap bank adalah satu berkas JSON.
+
+Pemakaian per peran:
+
+- **Murid:** kuis berwaktu. Opsi, soal, dan gambar ditampilkan; `correctOptionId` dan `explanation`
+  baru dibuka di layar tinjauan setelah semua soal selesai atau habis waktu.
+- **Guru:** penampil soal. Kunci dan `explanation` ditampilkan langsung, tanpa timer dan skor.
+
+Skor murid (`jawaban benar ÷ jumlah soal × 100`) hanya dihitung dalam memori selama sesi kuis.
+Aplikasi tidak menyimpan jawaban atau skor dan tidak memakai akun. Skema JSON tidak berubah
+(tetap `schemaVersion` 1); durasi per soal bukan bagian dari berkas bank, melainkan konfigurasi
+aplikasi: bawaan 20 detik, dapat diubah saat build dengan
+`--dart-define=VISWA_QUIZ_SECONDS=<1..600>` (untuk pengujian).
 
 ## Manifest — `assets/questions/manifest.json`
 
@@ -1037,7 +1396,7 @@ satu berkas JSON. Aplikasi tidak menyimpan jawaban, tidak memberi skor, dan tida
 | `questions[].image` | opsional; jalur aset yang harus ada di bundel |
 | `questions[].options` | minimal dua opsi; `id` unik dan `text` wajib untuk tiap opsi |
 | `questions[].correctOptionId` | wajib merujuk salah satu `options[].id` |
-| `questions[].explanation` | teks wajib, tampil setelah jawaban diperiksa |
+| `questions[].explanation` | teks wajib; murid melihatnya hanya pada tinjauan setelah kuis selesai, guru melihatnya langsung |
 
 ## Perilaku saat data salah
 
@@ -1048,6 +1407,8 @@ Parser mengumpulkan semua masalah sekaligus, masing-masing dengan lokasi
 - Satu bank rusak atau jumlah soalnya tidak sesuai manifest: kartu bank itu ditandai tidak dapat
   dibuka beserta detail masalahnya; bank lain tetap dapat dipakai.
 - Gambar soal yang gagal dimuat saat berjalan diganti peringatan; soal tetap dapat dijawab.
+- Opsi pada kuis ditampilkan menurut urutan berkas dan diberi huruf A, B, C, … secara berurutan;
+  pengenal semantik `quiz.answer.option_<id>` memakai `options[].id` dari berkas.
 
 Periksa data sebelum build dengan `dart run tool/validate_assets.dart`.
 
@@ -1062,6 +1423,202 @@ Periksa data sebelum build dengan `dart run tool/validate_assets.dart`.
 
 Ke-34 soal ini adalah **draf** yang ditulis pengembang karena spesifikasi tidak menyertakan
 soal. Soal, kunci, dan penjelasan perlu ditinjau guru atau dosen pengampu sebelum dipakai.
+</file>
+
+<file path="viswa-implementation-audit.md">
+# Audit implementasi VISWA
+
+Audit ini ditulis sebelum perubahan kode (commit dasar `b858d5b`, pohon kerja bersih) dan
+dilengkapi di akhir pekerjaan. Semua klaim di bagian "Kondisi awal" diperiksa langsung pada kode
+dan hasil perintah, bukan disalin dari dokumentasi lama.
+
+## 1. Baseline terukur
+
+| Item | Hasil |
+|---|---|
+| Flutter / Dart | 3.44.4 stable / 3.12.2 |
+| `flutter analyze lib test tool integration_test test_driver` | 0 masalah |
+| `flutter test` | 456 uji lulus, 0 gagal |
+| `dart run tool/validate_assets.dart` | valid (PPT 0, LKPD 0, 4 bank soal = 34 soal) |
+| `flutter doctor` | Android toolchain: `cmdline-tools` tidak ada, lisensi belum diterima (peringatan, tidak menghalangi build) |
+| Perangkat | tidak ada perangkat fisik; AVD `Pixel_4` (Android 37.1, x86_64, KVM tersedia) |
+| Log mentah | `artifacts/viswa-e2e/logs/baseline-*.log`, `flutter-doctor.log`, `versions.log` |
+
+## 2. Arsitektur yang ada
+
+- **Aplikasi**: `ViswaApp` membuat `AppServices` (bundle, `AssetCatalog`, repositori materi dan
+  soal, `QuestionSessions`, pabrik `AudioEngine`) dan membagikannya lewat `AppScope`
+  (`InheritedWidget`). `SplashGate` menjalankan `AppInitializer` lalu langsung menampilkan
+  `AppShell`.
+- **Navigasi nyata**: `SplashGate → AppShell` (empat tab, masing-masing `Navigator` sendiri di
+  `IndexedStack`; `NavigationBar` < 600 dp, `NavigationRail` ≥ 600 dp). Tidak ada layar sambutan,
+  pemilihan peran, maupun pembeda konten per pengguna.
+- **Inventaris layar**: Splash, Beranda, Virtual Lab (5 mode), daftar Materi (PPT/LKPD),
+  detail PPT, pembaca halaman, daftar Bank Soal, layar soal.
+- **State**: `ChangeNotifier` + `ListenableBuilder` + `InheritedWidget`. Tanpa kerangka lain.
+- **Model data**: `Question`/`QuestionBank` (skema 1, parser mengumpulkan `DataIssue`),
+  `MaterialItem`/`MaterialManifest` (skema 1, `MaterialKind.ppt|lkpd`).
+- **Aset**: `assets/brand/` (turunan logo 1×–4×), `assets/questions/` (manifest + 4 bank, 34 soal
+  draf), `assets/materials/{ppt,lkpd}/manifest.json` (kosong). Tidak ada berkas sumber materi.
+- **Audio**: `AudioEngine` (antarmuka) + `SoLoudAudioEngine` (nada sinus kontinu untuk Lab).
+  Tidak ada efek suara antarmuka.
+- **Pengaman arsitektur**: `test/unit/architecture_guard_test.dart` melarang komentar, warna mentah
+  di luar `core/design`, WebView, `dart:io`/jaringan, dependensi runtime selain tiga paket, impor
+  Flutter di domain/fisika, `print`, dan paket penyimpanan (`shared_preferences`, `hive`, dll).
+
+## 3. Temuan
+
+Klasifikasi: **P0** kebutuhan fungsional kritis, **P1** perbaikan UX/arsitektur penting,
+**P2** perawatan dan kesiapan rilis.
+
+### P0
+
+| # | Temuan | Bukti |
+|---|---|---|
+| P0-1 | Tidak ada model peran, layar sambutan, maupun gerbang kode guru. Aplikasi langsung membuka `AppShell`. | `splash_screen.dart` (`destination = const AppShell()`); tidak ada `UserRole` di `lib/` |
+| P0-2 | Bank soal memberi umpan balik benar/salah dan penjelasan seketika lewat "Periksa Jawaban", tanpa timer dan tanpa skor. Bertentangan dengan alur kuis berwaktu dengan kunci tertunda. | `question_session.dart` (`check`, `retry`, `isCorrect`); `question_screen.dart` (`_Feedback`) |
+| P0-3 | Satu tampilan soal untuk semua orang, kunci jawaban selalu ikut terpasang di model yang dipakai widget. | `Question.correctOptionId` dipakai langsung di `question_screen.dart` |
+| P0-4 | Terminologi LKPD tertanam di tipe data, manifest, dan teks UI; tidak ada varian murid/guru. | `MaterialKind.lkpd`, `AppAssets.lkpdManifest`, `home_screen.dart`, `materials_screen.dart` |
+| P0-5 | Nama fitur masih "Bank Soal". | `AppStrings.navQuestions` |
+| P0-6 | Tidak ada efek suara antarmuka. | `lib/` hanya berisi `AudioEngine` untuk nada Lab |
+| P0-7 | Mesin suara Lab memanggil `SoLoud.instance.deinit()` pada `dispose()`. `SoLoud` adalah singleton, jadi bila efek suara memakai instance yang sama, membuang `AppShell` (misalnya saat ganti peran) mematikan efek suara. | `soloud_audio_engine.dart` `dispose()` |
+
+### P1
+
+| # | Temuan | Bukti |
+|---|---|---|
+| P1-1 | Splash hanya `LinearProgressIndicator` dengan jeda minimum 600 ms; tidak ada pengungkapan logo, gerak gelombang, atau suara. Inisialisasi teknis dan jeda merek tercampur dalam satu `Future.wait`. | `splash_screen.dart` |
+| P1-2 | Tidak ada pengenal semantik stabil (`Semantics.identifier`) untuk otomasi. | `grep identifier: lib` kosong |
+| P1-3 | Navigasi tab dan state sesi tidak dibersihkan saat konteks pengguna berubah (belum ada konteks pengguna). | `AppShell` hidup selama proses |
+| P1-4 | Pengujian integrasi hanya mencakup splash, Lab, materi, satu soal; tidak ada kuis, peran, atau varian materi. | `integration_test/` |
+
+### P2
+
+| # | Temuan | Bukti |
+|---|---|---|
+| P2-1 | `applicationId = com.example.app` dan rilis ditandatangani kunci debug. Tidak diubah tanpa konfirmasi kepemilikan identitas dan kunci. | `android/app/build.gradle.kts` |
+| P2-2 | Berkas yang tidak berkaitan dengan aplikasi terlacak git: `.env` (sisa backend Node/Nginx), `.playwright-mcp/*`, `docs/repomix-output.xml`. | `git ls-files` |
+| P2-3 | Materi PPT/LKPD belum ada; 34 soal masih draf pengembang. Tidak boleh diisi dengan konten karangan. | manifest kosong, `docs/skema-soal.md` |
+| P2-4 | Android Doctor: `cmdline-tools` hilang, lisensi belum diterima. | `flutter-doctor.log` |
+
+Ikon peluncur Android sudah memakai logo VISWA asli (`mipmap-*/ic_launcher*.png`, diperiksa
+visual), jadi bukan temuan.
+
+## 4. Keputusan desain
+
+1. **Peran di memori saja** (`RoleSession`, `ChangeNotifier`). `RoleGate` memilih antara
+   `WelcomeScreen` dan `AppShell`; berganti peran membuang `AppShell` sehingga tidak ada shell
+   ganda dan state Lab/kuis ikut dibuang.
+2. **Kode guru**: `TeacherAccessCodeVerifier` dapat disuntikkan; implementasi produksi
+   membaca `--dart-define=VISWA_TEACHER_ACCESS_CODE`. Tanpa nilai itu akses guru gagal aman.
+   Pembatas percobaan (5 salah → kunci 30 dtk, berlipat) memakai jam monoton yang dapat
+   disuntikkan. Ini gerbang kelas, bukan autentikasi.
+3. **Kuis**: `QuizSession` (mesin status) memisahkan konten, pilihan, pengiriman, timer, skor,
+   hasil, dan tinjauan. Widget murid hanya menerima `QuizQuestionView` yang tidak membawa
+   kunci jawaban; kunci baru tersedia lewat `QuizResult` setelah sesi selesai.
+4. **Timer**: berbasis selisih jam monoton (`QuizClock`), bukan hitungan tick. Dijeda saat
+   aplikasi ke latar belakang, sisa waktu dipertahankan, dibatalkan saat sesi berakhir.
+5. **Suara antarmuka** disintesis di Dart (WAV PCM dalam memori) dan dimainkan lewat
+   `flutter_soloud` yang sama, tanpa aset audio dan tanpa dependensi baru. `SoLoudHost`
+   menghitung referensi agar `deinit` hanya terjadi saat tidak ada pemakai.
+   Bunyi benar/salah tidak dimainkan selama kuis (itu membocorkan jawaban); hanya di tinjauan.
+6. **LKM**: kanonik `MaterialKind.lkm`, manifest skema 2 dengan `variants.student|teacher`.
+   Manifest `lkpd` skema 1 tetap terbaca dan dianggap varian murid saja; tidak pernah
+   ditampilkan sebagai varian guru.
+7. **Tidak ada dependensi baru.** Daftar dependensi runtime tetap `flutter`,
+   `flutter_localizations`, `flutter_soloud`.
+
+## 5. Risiko regresi dan mitigasi
+
+| Risiko | Mitigasi |
+|---|---|
+| Fisika/Lab berubah | Direktori `virtual_lab/physics`, `SimulationClock`, painter tidak disentuh; 456 uji dasar tetap dijalankan |
+| Suara Lab dan efek berbagi `SoLoud` | `SoLoudHost` berhitung referensi; uji unit |
+| Kunci jawaban bocor ke widget murid | Uji arsitektur: berkas presentasi murid dilarang menyebut `correctOptionId`, `correctOption`, `explanation` sebelum layar tinjauan |
+| Aturan "tanpa skor/akun/persistensi" | Uji pengaman dipertahankan; hanya skor sesi dalam memori yang diizinkan, paket penyimpanan tetap dilarang |
+| Manifest lama (`lkpd`) | Parser kompatibel + uji |
+
+## 6. Strategi pengujian
+
+Unit (peran, verifier, pembatas, kuis, timer palsu, skor, tinjauan, varian LKM, sintesis suara),
+widget (sambutan, akses guru, kuis, hasil, tinjauan, penampil guru, LKM), integrasi Flutter
+(alur utama), lalu Appium MCP di emulator (skenario A–I pada `artifacts/viswa-e2e/reports/e2e-report.md`).
+Audio hanya dapat dibuktikan lewat tiruan dan log; kelayakan bunyi memerlukan uji dengar manual.
+
+## 7. Hasil implementasi
+
+| Temuan | Status | Di mana |
+|---|---|---|
+| P0-1 peran, sambutan, kode guru | selesai | `features/role`, `features/onboarding`, `app/role_gate.dart` |
+| P0-2 kuis berwaktu, kunci tertunda, skor, tinjauan | selesai | `features/question_bank/{domain,state,presentation/student}` |
+| P0-3 kunci tidak terjangkau widget murid | selesai | `QuizQuestionView`, uji arsitektur |
+| P0-4 LKM kanonik dengan varian, kompatibel `lkpd` | selesai | `features/materials`, `tool/prepare_materials.py`, `tool/validate_assets.dart` |
+| P0-5 nama fitur Bank Soal (menggantikan "MARI BERLATIH!" atas permintaan pemilik) | selesai | `AppStrings.navQuestions`, seluruh teks dan dokumen |
+| P0-6 efek suara antarmuka | selesai | `core/audio` |
+| P0-7 `deinit` singleton | selesai | `SoLoudHost` |
+| P1-1 perkenalan merek | selesai | `splash_screen.dart`, `wave_motion.dart` |
+| P1-2 pengenal semantik stabil | selesai | `SemanticId`, `Sid` |
+| P1-3 pembersihan state saat ganti peran | selesai | `RoleSession.onRoleCleared` |
+| P1-4 integrasi dan E2E | selesai | `integration_test`, `artifacts/viswa-e2e` |
+| P2-1 `applicationId` dan tanda tangan rilis | **belum, perlu keputusan pemilik** | lihat §9 |
+| P2-2 berkas tak terkait yang terlacak git | **belum, tidak diubah** | `.env`, `.playwright-mcp/`, `docs/repomix-output.xml` |
+| P2-3 konten materi dan soal | **belum**, menunggu berkas dari pengampu | `docs/alur-aset.md` |
+
+Tidak ada dependensi baru. Fisika, `SimulationClock`, `ExperimentController`, dan painter Lab tidak
+berubah; satu-satunya berkas Lab yang disentuh adalah `soloud_audio_engine.dart` (memakai `SoLoudHost`).
+
+### Berkas penting
+
+Dibuat: `app/role_gate.dart`; `core/time/app_clock.dart`; `core/audio/{sfx,sfx_synth,soloud_host,soloud_sfx_engine}.dart`;
+`features/role/**`; `features/onboarding/{welcome_screen,role_illustration}.dart`;
+`features/question_bank/domain/quiz_models.dart`, `state/{quiz_session,question_navigator}.dart`,
+`presentation/{student/*,teacher/*,question_widgets}.dart`; `shared/widgets/{semantic_id,sound_toggle,wave_motion}.dart`;
+`assets/materials/lkm/manifest.json`; `materials_src/lkm/`; `docs/{pengujian,viswa-implementation-audit}.md`;
+uji baru `quiz_session_test`, `role_access_test`, `sfx_test`, `role_flow_test`, `teacher_flow_test` (integrasi).
+
+Diubah: `app/{app,app_services,app_initializer}.dart`, `shell/app_shell.dart`, `core/{strings,assets}.dart`,
+`features/home`, `features/materials/**`, `features/question_bank/**`, `features/onboarding/splash_screen.dart`,
+`shared/widgets/app_card.dart`, `tool/{prepare_materials.py,validate_assets.dart}`, `pubspec.yaml` (satu entri aset),
+dokumen dan uji yang terdampak.
+
+Dihapus: `question_bank/presentation/question_screen.dart` dan `state/question_session.dart` (umpan balik
+seketika dan sesi per bank), karena bertentangan dengan alur kuis yang baru.
+
+## 8. Hasil pengujian akhir
+
+| Pemeriksaan | Dasar (sebelum) | Akhir |
+|---|---|---|
+| `flutter analyze lib test tool integration_test test_driver` | 0 masalah | 0 masalah |
+| `flutter test` | 456 lulus | **601 lulus, 0 gagal** |
+| `dart run tool/validate_assets.dart` | valid | valid (PPT 0, LKM 0, LKPD lama 0, 4 bank = 34 soal) |
+| Pipeline materi pada PDF sintetis dan PPTX/PDF nyata | — | benar dan idempoten (keluaran identik byte demi byte) |
+| E2E Appium di emulator | — | lihat `artifacts/viswa-e2e/reports/e2e-report.md` |
+
+Uji yang menangkap cacat nyata selama pengerjaan: tata letak ubin hasil (overflow pada teks besar), header
+kuis dan footer pada layar sempit, serta lima cacat dari E2E (tabel di laporan E2E). Baseline 456 uji dipertahankan;
+uji yang bergantung pada umpan balik seketika dan nama lama diubah sesuai persyaratan baru, bukan dilemahkan.
+
+## 9. Keputusan terbuka dan kesiapan rilis
+
+Hal berikut **perlu keputusan atau tindakan pemilik**; tidak diubah secara diam-diam:
+
+1. **Identitas aplikasi dan penandatanganan.** `applicationId = com.example.app` bentrok dengan proyek
+   lain di mesin yang sama (terbukti saat E2E) dan rilis masih memakai kunci debug. Tentukan
+   `applicationId` produksi dan kunci rilis (di luar kontrol versi), lalu ganti `signingConfig`.
+2. **Kode akses guru.** Tentukan kode kelas dan masukkan hanya lewat `--dart-define=VISWA_TEACHER_ACCESS_CODE`
+   pada build rilis; jangan di-commit. Pahami bahwa ini gerbang kelas, bukan autentikasi, dan seluruh aset guru
+   (kunci dan LKM guru) ikut ada di APK.
+3. **Konten.** Unggah PPT/PDF dan LKM (versi murid dan guru) ke `materials_src/` lalu jalankan
+   `python3 tool/prepare_materials.py`. 34 soal masih draf pengembang dan perlu ditinjau guru. Contoh
+   TeachEngineering yang dipakai untuk demo **tidak** dimasukkan ke repositori.
+4. **Uji dengar manual** pada perangkat nyata, sebelum rilis (`docs/pengujian.md`).
+5. **Suara perkenalan** otomatis diputar sekali saat peluncuran (sesuai kebutuhan) dan mengikuti pengaturan
+   suara, tetapi pengaturan hanya di memori sehingga selalu aktif pada peluncuran berikutnya. Bila tidak
+   diinginkan di kelas, ubah bawaan `SfxController` atau tambahkan penyimpanan preferensi (butuh persetujuan
+   karena aturan "tanpa penyimpanan").
+6. **Berkas tak terkait di git:** `.env` (sisa backend), `.playwright-mcp/`, `docs/repomix-output.xml`.
+7. **Belum di-commit.** Seluruh perubahan masih di pohon kerja; tidak ada commit atau push yang dilakukan.
+8. Doctor Android: `cmdline-tools` hilang dan lisensi SDK belum diterima (tidak menghalangi build).
 </file>
 
 </files>

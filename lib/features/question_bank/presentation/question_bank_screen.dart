@@ -10,11 +10,15 @@ import '../../../shared/widgets/app_card.dart';
 import '../../../shared/widgets/app_route.dart';
 import '../../../shared/widgets/async_content.dart';
 import '../../../shared/widgets/organic_background.dart';
+import '../../../shared/widgets/semantic_id.dart';
 import '../../../shared/widgets/skeleton.dart';
+import '../../../shared/widgets/sound_toggle.dart';
 import '../../../shared/widgets/state_views.dart';
+import '../../role/domain/user_role.dart';
 import '../data/question_repository.dart';
 import '../domain/question_models.dart';
-import 'question_screen.dart';
+import 'student/quiz_intro_screen.dart';
+import 'teacher/teacher_question_screen.dart';
 
 class QuestionBankScreen extends StatelessWidget {
   const QuestionBankScreen({super.key});
@@ -22,25 +26,31 @@ class QuestionBankScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final AppServices services = AppScope.of(context);
+    final UserRole role = services.roleSession.role ?? UserRole.student;
     return Scaffold(
       backgroundColor: Colors.transparent,
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         title: const Text(AppStrings.navQuestions),
+        actions: const <Widget>[
+          SoundToggle(),
+          SizedBox(width: AppSpacing.xs),
+        ],
       ),
       body: Stack(
         children: <Widget>[
           const Positioned.fill(child: OrganicBackground(intensity: OrganicIntensity.light)),
           AsyncContent<QuestionCatalog>(
+            key: ValueKey<UserRole>(role),
             load: () => services.questions.load(refresh: true),
             skeleton: const CardListSkeleton(count: 4, cardHeight: 132),
-            errorTitle: 'Bank soal tidak dapat dimuat',
+            errorTitle: 'Soal latihan tidak dapat dimuat',
             errorMessage: AppStrings.assetError,
             builder: (BuildContext context, QuestionCatalog catalog) {
               if (catalog.entries.isEmpty) {
                 return const EmptyState(
                   icon: Icons.quiz_outlined,
-                  title: 'Belum ada bank soal',
+                  title: 'Belum ada soal latihan',
                   message: 'Belum ada bank soal yang dipasang pada aplikasi ini.',
                 );
               }
@@ -49,21 +59,37 @@ class QuestionBankScreen extends StatelessWidget {
                 WindowClass.medium => 2,
                 WindowClass.expanded => 2,
               };
-              return GridView.builder(
-                padding: const EdgeInsets.all(AppSpacing.lg),
-                gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                  crossAxisCount: columns,
-                  crossAxisSpacing: AppSpacing.md,
-                  mainAxisSpacing: AppSpacing.md,
-                  mainAxisExtent: 190 * MediaQuery.textScalerOf(context).scale(1).clamp(1.0, 2.4),
-                ),
-                itemCount: catalog.entries.length,
-                itemBuilder: (BuildContext context, int index) {
-                  final BankEntryResult result = catalog.entries[index];
-                  return result.isOpenable
-                      ? _BankCard(bank: result.bank!)
-                      : _BrokenBankCard(result: result);
-                },
+              return Column(
+                children: <Widget>[
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(
+                      AppSpacing.lg,
+                      AppSpacing.sm,
+                      AppSpacing.lg,
+                      0,
+                    ),
+                    child: _RoleNote(role: role, seconds: services.quizConfig.seconds),
+                  ),
+                  Expanded(
+                    child: GridView.builder(
+                      padding: const EdgeInsets.all(AppSpacing.lg),
+                      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                        crossAxisCount: columns,
+                        crossAxisSpacing: AppSpacing.md,
+                        mainAxisSpacing: AppSpacing.md,
+                        mainAxisExtent:
+                            190 * MediaQuery.textScalerOf(context).scale(1).clamp(1.0, 2.4),
+                      ),
+                      itemCount: catalog.entries.length,
+                      itemBuilder: (BuildContext context, int index) {
+                        final BankEntryResult result = catalog.entries[index];
+                        return result.isOpenable
+                            ? _BankCard(bank: result.bank!, role: role)
+                            : _BrokenBankCard(result: result);
+                      },
+                    ),
+                  ),
+                ],
               );
             },
           ),
@@ -73,18 +99,65 @@ class QuestionBankScreen extends StatelessWidget {
   }
 }
 
+class _RoleNote extends StatelessWidget {
+  const _RoleNote({required this.role, required this.seconds});
+
+  final UserRole role;
+  final int seconds;
+
+  @override
+  Widget build(BuildContext context) {
+    final String text = role.isTeacher
+        ? 'Mode guru: kunci jawaban dan pembahasan langsung ditampilkan. Tidak ada skor murid.'
+        : 'Setiap soal punya waktu $seconds detik. Jawaban dan pembahasan dibuka setelah semua soal selesai.';
+    return Semantics(
+      container: true,
+      label: text,
+      excludeSemantics: true,
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: AppColors.ice,
+          borderRadius: BorderRadius.circular(AppRadius.md),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.all(AppSpacing.md),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              Icon(
+                role.isTeacher ? Icons.co_present_rounded : Icons.timer_rounded,
+                size: AppSizes.iconMd,
+                color: AppColors.deep,
+              ),
+              const SizedBox(width: AppSpacing.sm),
+              Expanded(child: Text(text, style: AppText.body)),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 class _BankCard extends StatelessWidget {
-  const _BankCard({required this.bank});
+  const _BankCard({required this.bank, required this.role});
 
   final QuestionBank bank;
+  final UserRole role;
+
+  void _open(BuildContext context) {
+    final Widget screen = role.isTeacher
+        ? TeacherQuestionScreen(bank: bank)
+        : QuizIntroScreen(bank: bank);
+    Navigator.of(context).push(appRoute<void>((BuildContext context) => screen));
+  }
 
   @override
   Widget build(BuildContext context) {
     final List<String> topics = bank.topics;
     return AppCard(
-      onTap: () => Navigator.of(
-        context,
-      ).push(appRoute<void>((BuildContext context) => QuestionScreen(bank: bank))),
+      identifier: Sid.bank(bank.id),
+      onTap: () => _open(context),
       semanticLabel:
           '${bank.title}. ${bank.questions.length} soal. ${bank.description}${topics.isEmpty ? '' : '. Topik ${topics.join(', ')}'}',
       child: Column(

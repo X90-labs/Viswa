@@ -4,21 +4,36 @@ import '../../../core/design/app_colors.dart';
 import '../../../core/design/app_spacing.dart';
 import '../../../core/design/app_text.dart';
 import '../../../shared/widgets/focus_ring.dart';
-import '../state/question_session.dart';
+import '../../../shared/widgets/semantic_id.dart';
+
+enum CellMark { none, correct, incorrect, unanswered }
 
 class QuestionGrid extends StatelessWidget {
-  const QuestionGrid({super.key, required this.session});
+  const QuestionGrid({
+    super.key,
+    required this.length,
+    required this.current,
+    required this.onSelect,
+    required this.scope,
+    this.markOf,
+  });
 
-  final QuestionSession session;
+  final int length;
+  final int current;
+  final ValueChanged<int> onSelect;
+  final String scope;
+  final CellMark Function(int index)? markOf;
 
-  String _status(AnswerProgress progress) {
-    switch (progress) {
-      case AnswerProgress.unanswered:
-        return 'belum dijawab';
-      case AnswerProgress.selected:
-        return 'sudah dipilih';
-      case AnswerProgress.checked:
-        return 'sudah diperiksa';
+  static String statusOf(CellMark mark) {
+    switch (mark) {
+      case CellMark.none:
+        return '';
+      case CellMark.correct:
+        return ', benar';
+      case CellMark.incorrect:
+        return ', salah';
+      case CellMark.unanswered:
+        return ', tidak dijawab';
     }
   }
 
@@ -31,13 +46,15 @@ class QuestionGrid extends StatelessWidget {
         spacing: AppSpacing.sm,
         runSpacing: AppSpacing.sm,
         children: <Widget>[
-          for (int i = 0; i < session.length; i++)
-            _Cell(
-              number: i + 1,
-              progress: session.progressOf(session.bank.questions[i]),
-              current: i == session.index,
-              status: _status(session.progressOf(session.bank.questions[i])),
-              onTap: () => session.goTo(i),
+          for (int i = 0; i < length; i++)
+            SemanticId(
+              Sid.gridCell(scope, i + 1),
+              child: _Cell(
+                number: i + 1,
+                mark: markOf?.call(i) ?? CellMark.none,
+                current: i == current,
+                onTap: () => onSelect(i),
+              ),
             ),
         ],
       ),
@@ -48,25 +65,49 @@ class QuestionGrid extends StatelessWidget {
 class _Cell extends StatelessWidget {
   const _Cell({
     required this.number,
-    required this.progress,
+    required this.mark,
     required this.current,
-    required this.status,
     required this.onTap,
   });
 
   final int number;
-  final AnswerProgress progress;
+  final CellMark mark;
   final bool current;
-  final String status;
   final VoidCallback onTap;
+
+  Color get _fill {
+    switch (mark) {
+      case CellMark.correct:
+        return AppColors.successTint;
+      case CellMark.incorrect:
+        return AppColors.errorTint;
+      case CellMark.unanswered:
+        return AppColors.warningTint;
+      case CellMark.none:
+        return current ? AppColors.ice : AppColors.white;
+    }
+  }
+
+  Widget? get _badge {
+    switch (mark) {
+      case CellMark.correct:
+        return const Icon(Icons.check_rounded, size: 12, color: AppColors.success);
+      case CellMark.incorrect:
+        return const Icon(Icons.close_rounded, size: 12, color: AppColors.error);
+      case CellMark.unanswered:
+        return const Icon(Icons.remove_rounded, size: 12, color: AppColors.warningText);
+      case CellMark.none:
+        return null;
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
-    final bool filled = progress != AnswerProgress.unanswered;
+    final Widget? badge = _badge;
     return Semantics(
       button: true,
       selected: current,
-      label: 'Soal $number, $status${current ? ', sedang dibuka' : ''}',
+      label: 'Soal $number${QuestionGrid.statusOf(mark)}${current ? ', sedang dibuka' : ''}',
       excludeSemantics: true,
       onTap: onTap,
       child: SizedBox(
@@ -76,7 +117,7 @@ class _Cell extends StatelessWidget {
           child: FocusRing(
             radius: AppRadius.sm,
             child: Material(
-              color: filled ? AppColors.ice : AppColors.white,
+              color: _fill,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(AppRadius.sm),
                 side: BorderSide(
@@ -101,18 +142,7 @@ class _Cell extends StatelessWidget {
                           fontFeatures: AppText.tabular,
                         ),
                       ),
-                      if (progress == AnswerProgress.selected)
-                        const Positioned(
-                          right: 4,
-                          top: 4,
-                          child: Icon(Icons.circle, size: 7, color: AppColors.primary),
-                        ),
-                      if (progress == AnswerProgress.checked)
-                        const Positioned(
-                          right: 3,
-                          top: 3,
-                          child: Icon(Icons.check_rounded, size: 12, color: AppColors.deep),
-                        ),
+                      if (badge != null) Positioned(right: 3, top: 3, child: badge),
                     ],
                   ),
                 ),

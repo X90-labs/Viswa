@@ -9,11 +9,12 @@ import tempfile
 from pathlib import Path
 
 KINDS = {
-    "ppt": {"prefix": "slide", "sources": {".pptx", ".ppt", ".odp", ".pdf"}, "ratio": 16 / 9},
-    "lkpd": {"prefix": "page", "sources": {".pdf", ".docx", ".doc", ".odt", ".pptx"}, "ratio": 3 / 4},
+    "ppt": {"prefix": "slide", "sources": {".pptx", ".ppt", ".odp", ".pdf"}},
+    "lkm": {"prefix": "page", "sources": {".pdf", ".docx", ".doc", ".odt", ".pptx"}},
 }
+ROLES = ("student", "teacher")
 OFFICE_FORMATS = {".pptx", ".ppt", ".odp", ".docx", ".doc", ".odt"}
-ASSET_LINE = re.compile(r"^ {4}- assets/materials/(ppt|lkpd)/[^/\s]+/\s*$")
+ASSET_LINE = re.compile(r"^ {4}- assets/materials/(ppt|lkm|lkpd)/[^/\s]+/((student|teacher)/)?\s*$")
 
 
 class PrepareError(Exception):
@@ -102,35 +103,71 @@ def render_pages(pdf, out_dir, prefix, width):
     return names
 
 
-def build_item(kind, source, root, width, workdir):
-    config = KINDS[kind]
-    item_id = slugify(source.stem)
+def describe(source):
     meta = read_meta(source)
-    out_dir = root / "assets" / "materials" / kind / item_id
+    title = meta.get("title") or source.stem.replace("-", " ").replace("_", " ").strip().title()
+    return title, meta.get("description", "")
+
+
+def render_variant(kind, source, out_dir, width, workdir, root):
+    config = KINDS[kind]
     if out_dir.exists():
         shutil.rmtree(out_dir)
     pdf = to_pdf(source, workdir)
     names = render_pages(pdf, out_dir, config["prefix"], width)
     first_width, first_height = png_size(out_dir / names[0])
-    title = meta.get("title") or source.stem.replace("-", " ").replace("_", " ").strip().title()
-    base = f"assets/materials/{kind}/{item_id}"
+    base = out_dir.relative_to(root).as_posix()
     return {
-        "id": item_id,
-        "title": title,
-        "description": meta.get("description", ""),
         "pageCount": len(names),
         "aspectRatio": round(first_width / first_height, 4),
         "pages": [f"{base}/{name}" for name in names],
     }
 
 
+def build_ppt(source, root, width, workdir):
+    item_id = slugify(source.stem)
+    title, description = describe(source)
+    out_dir = root / "assets" / "materials" / "ppt" / item_id
+    variant = render_variant("ppt", source, out_dir, width, workdir, root)
+    return {"id": item_id, "title": title, "description": description, **variant}
+
+
+def build_lkm(item_id, sources, root, width, workdir):
+    title = None
+    description = ""
+    variants = {}
+    for role in ROLES:
+        source = sources.get(role)
+        if source is None:
+            continue
+        source_title, source_description = describe(source)
+        title = title or source_title
+        description = description or source_description
+        out_dir = root / "assets" / "materials" / "lkm" / item_id / role
+        variants[role] = render_variant("lkm", source, out_dir, width, workdir, root)
+    return {"id": item_id, "title": title, "description": description, "variants": variants}
+
+
 def write_manifest(kind, items, root):
-    manifest = {"schemaVersion": 1, "type": kind, "items": items}
+    schema = 2 if kind == "lkm" else 1
+    manifest = {"schemaVersion": schema, "type": kind, "items": items}
     path = root / "assets" / "materials" / kind / "manifest.json"
+    path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
 
-def update_pubspec(root, ids_by_kind):
+def asset_dirs(items_by_kind):
+    dirs = []
+    for item in items_by_kind.get("ppt", []):
+        dirs.append(f"assets/materials/ppt/{item['id']}/")
+    for item in items_by_kind.get("lkm", []):
+        for role in ROLES:
+            if role in item["variants"]:
+                dirs.append(f"assets/materials/lkm/{item['id']}/{role}/")
+    return dirs
+
+
+def update_pubspec(root, items_by_kind):
     path = root / "pubspec.yaml"
     lines = [line for line in path.read_text(encoding="utf-8").split("\n") if not ASSET_LINE.match(line)]
     anchor = None
@@ -139,37 +176,65 @@ def update_pubspec(root, ids_by_kind):
             anchor = index
     if anchor is None:
         raise PrepareError("pubspec.yaml tidak memuat entri assets/materials/lkpd/manifest.json")
-    added = [
-        f"    - assets/materials/{kind}/{item_id}/"
-        for kind in ("ppt", "lkpd")
-        for item_id in ids_by_kind.get(kind, [])
-    ]
+    added = [f"    - {directory}" for directory in asset_dirs(items_by_kind)]
     lines[anchor + 1 : anchor + 1] = added
     path.write_text("\n".join(lines), encoding="utf-8")
 
 
-def remove_stale(root, ids_by_kind):
-    for kind in KINDS:
-        base = root / "assets" / "materials" / kind
-        keep = set(ids_by_kind.get(kind, []))
-        for child in base.iterdir():
-            if child.is_dir() and child.name not in keep:
+def remove_stale(root, items_by_kind):
+    ppt_base = root / "assets" / "materials" / "ppt"
+    keep_ppt = {item["id"] for item in items_by_kind.get("ppt", [])}
+    if ppt_base.is_dir():
+        for child in ppt_base.iterdir():
+            if child.is_dir() and child.name not in keep_ppt:
                 shutil.rmtree(child)
+    lkm_base = root / "assets" / "materials" / "lkm"
+    keep_lkm = {item["id"]: set(item["variants"]) for item in items_by_kind.get("lkm", [])}
+    if lkm_base.is_dir():
+        for child in lkm_base.iterdir():
+            if not child.is_dir():
+                continue
+            if child.name not in keep_lkm:
+                shutil.rmtree(child)
+                continue
+            for role_dir in child.iterdir():
+                if role_dir.is_dir() and role_dir.name not in keep_lkm[child.name]:
+                    shutil.rmtree(role_dir)
 
 
-def collect_sources(root, kind):
-    directory = root / "materials_src" / kind
+def list_sources(directory, allowed):
     if not directory.is_dir():
         return []
-    allowed = KINDS[kind]["sources"]
     return sorted(
         (p for p in directory.iterdir() if p.is_file() and p.suffix.lower() in allowed and not p.name.startswith(".")),
         key=lambda p: p.name.lower(),
     )
 
 
+def collect_ppt(root):
+    return list_sources(root / "materials_src" / "ppt", KINDS["ppt"]["sources"])
+
+
+def collect_lkm(root):
+    allowed = KINDS["lkm"]["sources"]
+    folders = {
+        "student": [root / "materials_src" / "lkm" / "student", root / "materials_src" / "lkpd"],
+        "teacher": [root / "materials_src" / "lkm" / "teacher"],
+    }
+    grouped = {}
+    for role, directories in folders.items():
+        for directory in directories:
+            for source in list_sources(directory, allowed):
+                item_id = slugify(source.stem)
+                slot = grouped.setdefault(item_id, {})
+                if role in slot:
+                    raise PrepareError(f"Id ganda pada lkm/{role}: {item_id} ({slot[role].name} dan {source.name})")
+                slot[role] = source
+    return dict(sorted(grouped.items()))
+
+
 def main():
-    parser = argparse.ArgumentParser(description="Siapkan materi PPT dan LKPD menjadi gambar halaman untuk aplikasi VISWA.")
+    parser = argparse.ArgumentParser(description="Siapkan materi PPT dan LKM (versi murid dan guru) menjadi gambar halaman untuk aplikasi VISWA.")
     parser.add_argument("--root", default=".", help="akar proyek (berisi pubspec.yaml)")
     parser.add_argument("--width", type=int, default=1600, help="lebar piksel setiap halaman")
     parser.add_argument("--no-validate", action="store_true", help="lewati validasi aset setelah konversi")
@@ -181,25 +246,30 @@ def main():
     if args.width < 400:
         raise PrepareError("--width minimal 400")
 
-    ids_by_kind = {}
+    items_by_kind = {"ppt": [], "lkm": []}
     seen = set()
     with tempfile.TemporaryDirectory(prefix="viswa-materials-") as tmp:
         workdir = Path(tmp)
-        for kind in KINDS:
-            items = []
-            for source in collect_sources(root, kind):
-                item_id = slugify(source.stem)
-                if (kind, item_id) in seen:
-                    raise PrepareError(f"Id ganda pada {kind}: {item_id}")
-                seen.add((kind, item_id))
-                print(f"[{kind}] {source.name} -> {item_id}")
-                items.append(build_item(kind, source, root, args.width, workdir))
+        for source in collect_ppt(root):
+            item_id = slugify(source.stem)
+            if item_id in seen:
+                raise PrepareError(f"Id ganda pada ppt: {item_id}")
+            seen.add(item_id)
+            print(f"[ppt] {source.name} -> {item_id}")
+            items_by_kind["ppt"].append(build_ppt(source, root, args.width, workdir))
+        for item_id, sources in collect_lkm(root).items():
+            roles = "+".join(role for role in ROLES if role in sources)
+            print(f"[lkm] {item_id}: {roles}")
+            for role in ROLES:
+                if role not in sources:
+                    print(f"[lkm] PERINGATAN {item_id}: versi {role} belum ada; aplikasi menampilkan pesan 'belum tersedia'")
+            items_by_kind["lkm"].append(build_lkm(item_id, sources, root, args.width, workdir))
+        for kind, items in items_by_kind.items():
             write_manifest(kind, items, root)
-            ids_by_kind[kind] = [item["id"] for item in items]
             print(f"[{kind}] {len(items)} materi ditulis ke manifest")
 
-    remove_stale(root, ids_by_kind)
-    update_pubspec(root, ids_by_kind)
+    remove_stale(root, items_by_kind)
+    update_pubspec(root, items_by_kind)
 
     if not args.no_validate and shutil.which("dart"):
         result = subprocess.run(["dart", "run", "tool/validate_assets.dart"], cwd=root)

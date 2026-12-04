@@ -4,12 +4,17 @@ import 'dart:ui' as ui;
 import 'package:app/app/app.dart';
 import 'package:app/app/app_services.dart';
 import 'package:app/app/shell/app_shell.dart';
+import 'package:app/features/question_bank/domain/quiz_models.dart';
+import 'package:app/features/role/domain/teacher_access.dart';
+import 'package:app/features/role/domain/user_role.dart';
 import 'package:app/features/virtual_lab/engine/experiment_controller.dart';
 import 'package:app/features/onboarding/splash_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'fake_audio_engine.dart';
+import 'fake_clock.dart';
+import 'fake_sfx_engine.dart';
 import 'memory_asset_bundle.dart';
 
 Map<String, Object> projectAssets() {
@@ -28,11 +33,15 @@ MemoryAssetBundle projectBundle({Map<String, Object> extra = const <String, Obje
 }
 
 class AppHandle {
-  AppHandle(this.services, this.audio);
+  AppHandle(this.services, this.audio, this.sfx, this.clock);
 
   final AppServices services;
   final FakeAudioEngine audio;
+  final FakeSfxEngine sfx;
+  final FakeClock clock;
 }
+
+const String kTestTeacherCode = 'kode-uji-guru';
 
 Future<AppHandle> pumpApp(
   WidgetTester tester, {
@@ -42,6 +51,12 @@ Future<AppHandle> pumpApp(
   FakeAudioEngine? audio,
   Widget? home,
   bool skipSplash = true,
+  UserRole? role,
+  FakeClock? clock,
+  FakeSfxEngine? sfx,
+  QuizConfig? quizConfig,
+  TeacherAccessCodeVerifier? teacherVerifier,
+  Duration teacherMinCheck = Duration.zero,
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1.0;
@@ -50,10 +65,20 @@ Future<AppHandle> pumpApp(
   addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
 
   final FakeAudioEngine engine = audio ?? FakeAudioEngine();
+  final FakeClock fakeClock = clock ?? FakeClock();
+  final FakeSfxEngine fakeSfx = sfx ?? FakeSfxEngine();
   final AppServices services = AppServices(
     bundle: bundle ?? projectBundle(),
     audioEngineFactory: () => engine,
+    sfxEngine: fakeSfx,
+    clock: fakeClock,
+    quizConfig: quizConfig ?? const QuizConfig(timeoutNotice: Duration.zero),
+    teacherVerifier: teacherVerifier ?? ConfiguredCodeVerifier(kTestTeacherCode),
+    teacherMinCheck: teacherMinCheck,
   );
+  final UserRole? effectiveRole = role ?? (home == null && skipSplash ? UserRole.student : null);
+  if (effectiveRole == UserRole.teacher) services.roleSession.enterTeacher();
+  if (effectiveRole == UserRole.student) services.roleSession.enterStudent();
   await tester.pumpWidget(
     ViswaApp(
       services: services,
@@ -62,7 +87,7 @@ Future<AppHandle> pumpApp(
   );
   await tester.pump();
   await tester.pump();
-  return AppHandle(services, engine);
+  return AppHandle(services, engine, fakeSfx, fakeClock);
 }
 
 Future<void> settleFrames(WidgetTester tester, {int frames = 4}) async {

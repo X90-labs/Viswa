@@ -9,6 +9,9 @@ import 'package:integration_test/integration_test.dart';
 const bool exerciseAudio = bool.fromEnvironment('VISWA_IT_AUDIO');
 const bool takeScreenshots = bool.fromEnvironment('VISWA_IT_SCREENSHOTS');
 const String homeGreeting = 'Halo! Siap eksplorasi bunyi?';
+const String teacherGreeting = 'Halo, Guru! Siap mendampingi kelas?';
+const String welcomeHeading = 'Selamat Datang di VisWa!';
+const String teacherTestCode = String.fromEnvironment('VISWA_IT_TEACHER_CODE');
 
 class Device {
   Device(this.tester, this.binding);
@@ -39,6 +42,22 @@ class Device {
       await tester.pump(const Duration(milliseconds: 50));
       await Future<void>.delayed(const Duration(milliseconds: 50));
     }
+  }
+
+  Future<void> enterStudent() async {
+    await waitFor(find.text(welcomeHeading));
+    await press(find.text('Masuk sebagai Murid'));
+    await waitFor(find.text(homeGreeting));
+  }
+
+  Future<void> enterTeacher(String code) async {
+    await waitFor(find.text(welcomeHeading));
+    await press(find.text('Masuk sebagai Guru'));
+    await waitFor(find.byType(TextField));
+    await tester.enterText(find.byType(TextField), code);
+    await tester.pump();
+    await press(find.text('Masuk'));
+    await waitFor(find.text(teacherGreeting));
   }
 
   Future<void> shot(String name) async {

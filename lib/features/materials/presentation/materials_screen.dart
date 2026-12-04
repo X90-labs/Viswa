@@ -10,8 +10,10 @@ import '../../../shared/widgets/app_card.dart';
 import '../../../shared/widgets/app_route.dart';
 import '../../../shared/widgets/async_content.dart';
 import '../../../shared/widgets/organic_background.dart';
+import '../../../shared/widgets/semantic_id.dart';
 import '../../../shared/widgets/skeleton.dart';
 import '../../../shared/widgets/state_views.dart';
+import '../../role/domain/user_role.dart';
 import '../domain/material_models.dart';
 import 'material_detail_screen.dart';
 import 'page_reader.dart';
@@ -31,19 +33,22 @@ class MaterialsScreen extends StatelessWidget {
           bottom: TabBar(
             tabs: <Widget>[
               for (final MaterialKind kind in MaterialKind.values)
-                Tab(
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: <Widget>[
-                      Icon(
-                        kind == MaterialKind.ppt
-                            ? Icons.slideshow_rounded
-                            : Icons.assignment_rounded,
-                        size: AppSizes.iconSm,
-                      ),
-                      const SizedBox(width: AppSpacing.sm),
-                      Text(kind.label),
-                    ],
+                SemanticId(
+                  kind == MaterialKind.ppt ? Sid.materialsTabPpt : Sid.materialsTabLkm,
+                  child: Tab(
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: <Widget>[
+                        Icon(
+                          kind == MaterialKind.ppt
+                              ? Icons.slideshow_rounded
+                              : Icons.assignment_rounded,
+                          size: AppSizes.iconSm,
+                        ),
+                        const SizedBox(width: AppSpacing.sm),
+                        Text(kind.label),
+                      ],
+                    ),
                   ),
                 ),
             ],
@@ -72,20 +77,25 @@ class MaterialList extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final AppServices services = AppScope.of(context);
+    final UserRole role = services.roleSession.role ?? UserRole.student;
     return AsyncContent<MaterialManifest>(
-      key: ValueKey<MaterialKind>(kind),
+      key: ValueKey<String>('${kind.wire}-${role.wire}'),
       load: () => services.materials.load(kind, refresh: true),
       skeleton: const CardListSkeleton(count: 3, cardHeight: 220),
       errorTitle: 'Daftar materi tidak dapat dimuat',
       errorMessage: AppStrings.assetError,
       builder: (BuildContext context, MaterialManifest manifest) {
-        if (manifest.items.isEmpty) {
-          return EmptyState(
-            icon: kind == MaterialKind.ppt ? Icons.slideshow_outlined : Icons.assignment_outlined,
-            title: 'Materi belum tersedia',
-            message: kind == MaterialKind.ppt
-                ? 'Belum ada materi PPT yang dipasang pada aplikasi ini.'
-                : 'Belum ada LKPD yang dipasang pada aplikasi ini.',
+        if (manifest.entries.isEmpty) {
+          return _wrap(
+            kind,
+            role,
+            EmptyState(
+              icon: kind == MaterialKind.ppt ? Icons.slideshow_outlined : Icons.assignment_outlined,
+              title: 'Materi belum tersedia',
+              message: kind == MaterialKind.ppt
+                  ? 'Belum ada materi PPT yang dipasang pada aplikasi ini.'
+                  : 'Belum ada LKM yang dipasang pada aplikasi ini.',
+            ),
           );
         }
         final int columns = switch (context.windowClass) {
@@ -93,42 +103,113 @@ class MaterialList extends StatelessWidget {
           WindowClass.medium => 2,
           WindowClass.expanded => 3,
         };
-        return GridView.builder(
-          padding: const EdgeInsets.all(AppSpacing.lg),
-          gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-            crossAxisCount: columns,
-            crossAxisSpacing: AppSpacing.md,
-            mainAxisSpacing: AppSpacing.md,
-            mainAxisExtent: kind == MaterialKind.ppt ? 292 : 360,
+        return _wrap(
+          kind,
+          role,
+          GridView.builder(
+            padding: const EdgeInsets.all(AppSpacing.lg),
+            gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+              crossAxisCount: columns,
+              crossAxisSpacing: AppSpacing.md,
+              mainAxisSpacing: AppSpacing.md,
+              mainAxisExtent: kind == MaterialKind.ppt ? 292 : 360,
+            ),
+            itemCount: manifest.entries.length,
+            itemBuilder: (BuildContext context, int index) =>
+                MaterialCard(entry: manifest.entries[index], kind: kind, role: role),
           ),
-          itemCount: manifest.items.length,
-          itemBuilder: (BuildContext context, int index) =>
-              MaterialCard(item: manifest.items[index], kind: kind),
         );
       },
+    );
+  }
+
+  Widget _wrap(MaterialKind kind, UserRole role, Widget body) {
+    if (!kind.isRoleSpecific) return body;
+    return SemanticId(
+      role.isTeacher ? Sid.materialsLkmTeacher : Sid.materialsLkmStudent,
+      child: Column(
+        children: <Widget>[
+          Padding(
+            padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.sm, AppSpacing.lg, 0),
+            child: Align(
+              alignment: Alignment.centerLeft,
+              child: _VariantChip(role: role),
+            ),
+          ),
+          Expanded(child: body),
+        ],
+      ),
+    );
+  }
+}
+
+class _VariantChip extends StatelessWidget {
+  const _VariantChip({required this.role});
+
+  final UserRole role;
+
+  @override
+  Widget build(BuildContext context) {
+    final String label = role.isTeacher ? AppStrings.lkmTeacherOnly : AppStrings.lkmStudentOnly;
+    return Semantics(
+      label: 'LKM $label',
+      excludeSemantics: true,
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: AppColors.ice,
+          borderRadius: BorderRadius.circular(AppRadius.pill),
+          border: Border.all(color: AppColors.blue100),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.xs),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: <Widget>[
+              Icon(
+                role.isTeacher ? Icons.co_present_rounded : Icons.person_rounded,
+                size: AppSizes.iconSm,
+                color: AppColors.deep,
+              ),
+              const SizedBox(width: AppSpacing.xs),
+              Text(
+                'LKM · $label',
+                style: AppText.caption.copyWith(color: AppColors.deep, fontWeight: FontWeight.w700),
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }
 
 class MaterialCard extends StatelessWidget {
-  const MaterialCard({super.key, required this.item, required this.kind});
+  const MaterialCard({super.key, required this.entry, required this.kind, required this.role});
 
-  final MaterialItem item;
+  final MaterialEntry entry;
   final MaterialKind kind;
+  final UserRole role;
 
-  void _open(BuildContext context) {
+  void _open(BuildContext context, MaterialItem item) {
     final Widget screen = kind == MaterialKind.ppt
         ? MaterialDetailScreen(item: item)
-        : PageReaderScreen(item: item, kind: kind);
+        : PageReaderScreen(item: item, kind: kind, audience: role);
     Navigator.of(context).push(appRoute<void>((BuildContext context) => screen));
   }
 
   @override
   Widget build(BuildContext context) {
+    final MaterialItem? item = entry.variantFor(role);
+    if (item == null) return _MissingVariantCard(entry: entry, role: role);
+    final String identifier = kind == MaterialKind.lkm
+        ? Sid.lkmCard('${role.wire}.${entry.id}')
+        : 'materials.ppt.${entry.id}';
     return AppCard(
+      identifier: identifier,
       padding: EdgeInsets.zero,
-      onTap: () => _open(context),
-      semanticLabel: '${item.title}, ${item.pageCount} ${kind.pageNoun}',
+      onTap: () => _open(context, item),
+      semanticLabel:
+          '${item.title}${kind == MaterialKind.lkm ? ', ${role.isTeacher ? AppStrings.lkmTeacherOnly : AppStrings.lkmStudentOnly}' : ''}, ${item.pageCount} ${kind.pageNoun}',
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
@@ -169,6 +250,40 @@ class MaterialCard extends StatelessWidget {
               ],
             ),
           ),
+        ],
+      ),
+    );
+  }
+}
+
+class _MissingVariantCard extends StatelessWidget {
+  const _MissingVariantCard({required this.entry, required this.role});
+
+  final MaterialEntry entry;
+  final UserRole role;
+
+  @override
+  Widget build(BuildContext context) {
+    final String message = role.isTeacher
+        ? AppStrings.teacherVariantMissing
+        : AppStrings.studentVariantMissing;
+    return AppCard(
+      identifier: Sid.materialsVariantMissing,
+      color: AppColors.warningTint,
+      semanticLabel: '${entry.title}. $message',
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: <Widget>[
+          const Icon(
+            Icons.hourglass_empty_rounded,
+            color: AppColors.warning,
+            size: AppSizes.iconLg,
+          ),
+          const SizedBox(height: AppSpacing.md),
+          Text(entry.title, style: AppText.cardTitle, maxLines: 2, overflow: TextOverflow.ellipsis),
+          const SizedBox(height: AppSpacing.xs),
+          Text(message, style: AppText.body.copyWith(color: AppColors.warningText)),
         ],
       ),
     );

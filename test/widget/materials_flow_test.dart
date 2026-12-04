@@ -5,6 +5,7 @@ import 'dart:ui' as ui;
 import 'package:app/core/strings.dart';
 import 'package:app/features/materials/presentation/material_detail_screen.dart';
 import 'package:app/features/materials/presentation/page_reader.dart';
+import 'package:app/features/role/domain/user_role.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -27,25 +28,18 @@ Map<String, Object> _pptFixture({int pages = 3, Set<int> corrupt = const <int>{}
   return files;
 }
 
-Map<String, Object> _lkpdFixture({int pages = 2}) {
-  final Map<String, Object> files = <String, Object>{
-    'assets/materials/lkpd/manifest.json': materialManifestJson(
-      type: 'lkpd',
-      items: <Map<String, Object?>>[
-        materialItem(
-          id: 'lkpd-1',
-          title: 'LKPD Frekuensi',
-          pages: pages,
-          folder: 'assets/materials/lkpd/lkpd-1',
-        ),
-      ],
-    ),
-  };
-  for (int i = 1; i <= pages; i++) {
-    files['assets/materials/lkpd/lkpd-1/slide-${i.toString().padLeft(3, '0')}.png'] = kTinyPng;
-  }
-  return files;
-}
+Map<String, Object> _lkmFixture({
+  int student = 4,
+  int teacher = 3,
+  String title = 'LKM Frekuensi',
+}) => <String, Object>{
+  'assets/materials/lkm/manifest.json': lkmManifestJson(
+    items: <Map<String, Object?>>[
+      lkmItem(id: 'lkm-1', title: title, student: student, teacher: teacher),
+    ],
+  ),
+  ...lkmPages(id: 'lkm-1', student: student, teacher: teacher),
+};
 
 Future<void> _images(WidgetTester tester) async {
   await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 150)));
@@ -74,16 +68,16 @@ void main() {
   setUpAll(loadAppFonts);
 
   group('daftar Materi', () {
-    testWidgets('kosong: tampil state kosong pada tab PPT dan LKPD', (WidgetTester tester) async {
+    testWidgets('kosong: tampil state kosong pada tab PPT dan LKM', (WidgetTester tester) async {
       await pumpApp(tester);
       await openTab(tester, AppStrings.navMaterials);
       expect(find.text('Materi belum tersedia'), findsOneWidget);
       expect(find.text('Belum ada materi PPT yang dipasang pada aplikasi ini.'), findsOneWidget);
 
-      await tester.tap(find.text('LKPD'));
+      await tester.tap(find.text('LKM'));
       await settleFrames(tester, frames: 8);
       expect(find.text('Materi belum tersedia'), findsOneWidget);
-      expect(find.text('Belum ada LKPD yang dipasang pada aplikasi ini.'), findsOneWidget);
+      expect(find.text('Belum ada LKM yang dipasang pada aplikasi ini.'), findsOneWidget);
     });
 
     testWidgets('manifest rusak: error halaman dengan Coba Lagi dan Lihat detail, lalu pulih', (
@@ -339,22 +333,29 @@ void main() {
     });
   });
 
-  group('LKPD Reader', () {
-    testWidgets('kartu LKPD membuka reader langsung dengan label Halaman dan lompat halaman', (
-      WidgetTester tester,
-    ) async {
-      await pumpApp(tester, bundle: projectBundle(extra: _lkpdFixture(pages: 4)));
+  group('LKM: pembaca dan pemisahan varian murid dan guru', () {
+    Future<void> openLkm(WidgetTester tester) async {
       await openTab(tester, AppStrings.navMaterials);
-      await tester.tap(find.text('LKPD'));
+      await tester.tap(find.text('LKM'));
       await settleFrames(tester, frames: 8);
       await _images(tester);
-      expect(find.text('LKPD Frekuensi'), findsOneWidget);
-      expect(find.text('4 halaman'), findsOneWidget);
+    }
 
-      await tester.tap(find.text('LKPD Frekuensi'));
+    testWidgets('murid: kartu LKM membuka varian murid dengan label Halaman dan lompat halaman', (
+      WidgetTester tester,
+    ) async {
+      await pumpApp(tester, bundle: projectBundle(extra: _lkmFixture(student: 4, teacher: 3)));
+      await openLkm(tester);
+      expect(find.text('LKM Frekuensi'), findsOneWidget);
+      expect(find.text('4 halaman'), findsOneWidget);
+      expect(find.text('LKM · Versi murid'), findsOneWidget);
+
+      await tester.tap(find.text('LKM Frekuensi'));
       await settleFrames(tester, frames: 8);
       await _images(tester);
       expect(find.text('Halaman 1 dari 4'), findsOneWidget);
+      expect(find.text('Versi murid'), findsOneWidget);
+      expect(find.text('Versi guru'), findsNothing);
       expect(find.byTooltip('Halaman berikutnya'), findsOneWidget);
 
       await tester.tap(find.byTooltip('Lompat ke halaman'));
@@ -365,20 +366,112 @@ void main() {
       expect(find.text('Halaman 4 dari 4'), findsOneWidget);
     });
 
-    testWidgets('tidak ada pengisian jawaban, unggah, atau simpan pada LKPD', (
+    testWidgets('guru: membuka varian guru dengan jumlah halaman dan label guru', (
       WidgetTester tester,
     ) async {
-      await pumpApp(tester, bundle: projectBundle(extra: _lkpdFixture()));
-      await openTab(tester, AppStrings.navMaterials);
-      await tester.tap(find.text('LKPD'));
+      await pumpApp(
+        tester,
+        role: UserRole.teacher,
+        bundle: projectBundle(extra: _lkmFixture(student: 4, teacher: 3)),
+      );
+      await openLkm(tester);
+      expect(find.text('3 halaman'), findsOneWidget);
+      expect(find.text('LKM · Versi guru'), findsOneWidget);
+      await tester.tap(find.text('LKM Frekuensi'));
       await settleFrames(tester, frames: 8);
       await _images(tester);
-      await tester.tap(find.text('LKPD Frekuensi'));
+      expect(find.text('Halaman 1 dari 3'), findsOneWidget);
+      expect(find.text('Versi guru'), findsOneWidget);
+      expect(find.text('Versi murid'), findsNothing);
+    });
+
+    testWidgets('murid tidak pernah memuat aset halaman versi guru', (WidgetTester tester) async {
+      final MemoryAssetBundle bundle = projectBundle(extra: _lkmFixture());
+      await pumpApp(tester, bundle: bundle);
+      await openLkm(tester);
+      await tester.tap(find.text('LKM Frekuensi'));
       await settleFrames(tester, frames: 8);
       await _images(tester);
-      expect(find.byType(TextField), findsNothing);
-      for (final String forbidden in <String>['Unggah', 'Simpan', 'Kirim', 'Kumpulkan']) {
-        expect(find.textContaining(forbidden), findsNothing, reason: forbidden);
+      expect(bundle.requested.where((String key) => key.contains('/lkm/')), isNotEmpty);
+      expect(bundle.requested.where((String key) => key.contains('/teacher/')), isEmpty);
+    });
+
+    testWidgets('guru tidak pernah memuat aset halaman versi murid', (WidgetTester tester) async {
+      final MemoryAssetBundle bundle = projectBundle(extra: _lkmFixture());
+      await pumpApp(tester, role: UserRole.teacher, bundle: bundle);
+      await openLkm(tester);
+      await tester.tap(find.text('LKM Frekuensi'));
+      await settleFrames(tester, frames: 8);
+      await _images(tester);
+      expect(bundle.requested.where((String key) => key.contains('/teacher/')), isNotEmpty);
+      expect(bundle.requested.where((String key) => key.contains('/student/')), isEmpty);
+    });
+
+    testWidgets('varian guru belum ada: guru melihat pesan, bukan versi murid', (
+      WidgetTester tester,
+    ) async {
+      await pumpApp(
+        tester,
+        role: UserRole.teacher,
+        bundle: projectBundle(extra: _lkmFixture(teacher: 0)),
+      );
+      await openLkm(tester);
+      expect(find.text('Versi guru belum tersedia.'), findsOneWidget);
+      expect(find.text('2 halaman'), findsNothing);
+      expect(find.byType(PageImage), findsNothing);
+      await tester.tap(find.text('Versi guru belum tersedia.'));
+      await settleFrames(tester, frames: 8);
+      expect(find.byType(PageReaderScreen), findsNothing);
+    });
+
+    testWidgets('varian murid belum ada: murid melihat pesan, bukan versi guru', (
+      WidgetTester tester,
+    ) async {
+      await pumpApp(tester, bundle: projectBundle(extra: _lkmFixture(student: 0, teacher: 3)));
+      await openLkm(tester);
+      expect(find.text('Versi murid belum tersedia.'), findsOneWidget);
+      expect(find.text('3 halaman'), findsNothing);
+      expect(find.byType(PageImage), findsNothing);
+    });
+
+    testWidgets('manifest LKM rusak: galat terkendali dengan Coba Lagi, tab PPT tetap berfungsi', (
+      WidgetTester tester,
+    ) async {
+      final MemoryAssetBundle bundle = projectBundle(
+        extra: <String, Object>{
+          'assets/materials/lkm/manifest.json': lkmManifestJson(
+            items: <Map<String, Object?>>[
+              <String, Object?>{'id': 'x', 'title': 'X', 'variants': <String, Object?>{}},
+            ],
+          ),
+        },
+      );
+      await pumpApp(tester, bundle: bundle);
+      await openLkm(tester);
+      expect(find.text('Daftar materi tidak dapat dimuat'), findsOneWidget);
+      expect(find.text(AppStrings.retry), findsOneWidget);
+      await tester.tap(find.text('PPT'));
+      await settleFrames(tester, frames: 8);
+      expect(find.text('Daftar materi tidak dapat dimuat'), findsNothing);
+    });
+
+    testWidgets('tidak ada pengisian jawaban, unggah, atau simpan pada LKM murid maupun guru', (
+      WidgetTester tester,
+    ) async {
+      for (final UserRole role in UserRole.values) {
+        await pumpApp(
+          tester,
+          role: role,
+          bundle: projectBundle(extra: _lkmFixture()),
+        );
+        await openLkm(tester);
+        await tester.tap(find.text('LKM Frekuensi'));
+        await settleFrames(tester, frames: 8);
+        await _images(tester);
+        expect(find.byType(TextField), findsNothing);
+        for (final String forbidden in <String>['Unggah', 'Simpan', 'Kirim', 'Kumpulkan']) {
+          expect(find.textContaining(forbidden), findsNothing, reason: '${role.wire} $forbidden');
+        }
       }
     });
   });

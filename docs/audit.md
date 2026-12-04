@@ -4,6 +4,7 @@
 **Cakupan:** repositori VISWA (Flutter) pada direktori root — `lib/`, `test/`, `tool/`, `assets/`, `docs/`, `integration_test/`
 **Metode:** pembacaan langsung seluruh `lib/` (118 berkas Dart, ±12.000 baris), berkas `docs/` yang ada, manifest aset, lalu verifikasi dengan menjalankan `flutter analyze`, `flutter test`, dan `dart run tool/validate_assets.dart`.
 **Kode bukti:** klaim bertanda *(kode)* menunjuk berkas yang dibaca; klaim bertanda *(jalankan)* menunjuk perintah yang benar-benar dieksekusi pada audit ini.
+**Catatan:** dokumen ini adalah *foto keadaan sebelum* fitur peran, Bank Soal, LKM, dan efek suara ditambahkan. Keadaan terkini ada di [arsitektur.md](arsitektur.md) dan [viswa-implementation-audit.md](viswa-implementation-audit.md).
 **Status hasil audit:** COMPLETE_WITH_WARNINGS — audit selesai; temuan dan keterbatasan ada di §9–§11. Tidak ada perubahan kode yang dilakukan.
 
 ---

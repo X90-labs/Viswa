@@ -8,13 +8,16 @@ import '../../../core/design/app_text.dart';
 import '../../../core/strings.dart';
 import '../../../shared/widgets/skeleton.dart';
 import '../../../shared/widgets/state_views.dart';
+import '../../../shared/widgets/semantic_id.dart';
+import '../../role/domain/user_role.dart';
 import '../domain/material_models.dart';
 
 class PageReaderScreen extends StatefulWidget {
-  const PageReaderScreen({super.key, required this.item, required this.kind});
+  const PageReaderScreen({super.key, required this.item, required this.kind, this.audience});
 
   final MaterialItem item;
   final MaterialKind kind;
+  final UserRole? audience;
 
   @override
   State<PageReaderScreen> createState() => _PageReaderScreenState();
@@ -97,6 +100,26 @@ class _PageReaderScreenState extends State<PageReaderScreen> {
 
   String get _indicator => '${kind.pageNounCapitalized} ${_page + 1} dari $_count';
 
+  Widget _title() {
+    final UserRole? audience = widget.audience;
+    final Text title = Text(widget.item.title, maxLines: 1, overflow: TextOverflow.ellipsis);
+    if (audience == null) return title;
+    final String variant = audience.isTeacher
+        ? AppStrings.lkmTeacherOnly
+        : AppStrings.lkmStudentOnly;
+    return SemanticId(
+      audience.isTeacher ? Sid.materialsLkmTeacher : Sid.materialsLkmStudent,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: <Widget>[
+          title,
+          Text(variant, style: AppText.caption, maxLines: 1, overflow: TextOverflow.ellipsis),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final bool landscape = MediaQuery.orientationOf(context) == Orientation.landscape;
@@ -136,7 +159,7 @@ class _PageReaderScreenState extends State<PageReaderScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(widget.item.title, maxLines: 1, overflow: TextOverflow.ellipsis),
+        title: _title(),
         leading: const BackButton(),
         actions: <Widget>[
           IconButton(

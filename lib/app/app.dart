@@ -16,12 +16,28 @@ class ViswaApp extends StatefulWidget {
   State<ViswaApp> createState() => _ViswaAppState();
 }
 
-class _ViswaAppState extends State<ViswaApp> {
+class _ViswaAppState extends State<ViswaApp> with WidgetsBindingObserver {
   late final AppServices _services = widget.services ?? AppServices.production();
 
   @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      _services.sfx.resume();
+    } else {
+      _services.sfx.suspend();
+    }
+  }
+
+  @override
   void dispose() {
-    _services.sessions.clear();
+    WidgetsBinding.instance.removeObserver(this);
+    _services.dispose();
     super.dispose();
   }
 

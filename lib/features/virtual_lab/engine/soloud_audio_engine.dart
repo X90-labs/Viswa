@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_soloud/flutter_soloud.dart';
 
+import '../../../core/audio/soloud_host.dart';
 import 'audio_engine.dart';
 
 class _Voice {
@@ -11,9 +12,12 @@ class _Voice {
 }
 
 class SoLoudAudioEngine implements AudioEngine {
-  SoLoudAudioEngine({SoLoud? soloud}) : _soloud = soloud ?? SoLoud.instance;
+  SoLoudAudioEngine({SoLoud? soloud, SoLoudHost? host})
+    : _soloud = soloud ?? SoLoud.instance,
+      _host = host ?? SoLoudHost.shared;
 
   final SoLoud _soloud;
+  final SoLoudHost _host;
   final List<_Voice> _voices = <_Voice>[];
   bool _ready = false;
 
@@ -24,8 +28,7 @@ class SoLoudAudioEngine implements AudioEngine {
   Future<AudioAvailability> initialize() async {
     if (_ready) return const AudioAvailability.supported();
     try {
-      await _soloud.init();
-      _soloud.setGlobalVolume(AudioLimits.masterVolume);
+      await _host.acquire();
       _ready = true;
       return const AudioAvailability.supported();
     } catch (error) {
@@ -86,8 +89,8 @@ class SoLoudAudioEngine implements AudioEngine {
   Future<void> dispose() async {
     await stop();
     if (_ready) {
-      _soloud.deinit();
       _ready = false;
+      _host.release();
     }
   }
 

@@ -37,7 +37,7 @@ class AppInitializer {
 
     await Future.wait(<Future<void>>[
       warm('materi PPT', () => services.materials.load(MaterialKind.ppt)),
-      warm('materi LKPD', () => services.materials.load(MaterialKind.lkpd)),
+      warm('materi LKM', () => services.materials.load(MaterialKind.lkm)),
       warm('bank soal', services.questions.load),
     ]);
     return InitResult(logosAvailable: logos, warnings: warnings);

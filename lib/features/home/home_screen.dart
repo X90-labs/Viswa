@@ -1,7 +1,10 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import '../../app/app_services.dart';
 import '../../app/shell/app_shell.dart';
+import '../../core/audio/sfx.dart';
 import '../../core/design/app_colors.dart';
 import '../../core/design/app_spacing.dart';
 import '../../core/design/app_text.dart';
@@ -10,40 +13,56 @@ import '../../shared/widgets/app_card.dart';
 import '../../shared/widgets/async_content.dart';
 import '../../shared/widgets/brand_logos.dart';
 import '../../shared/widgets/organic_background.dart';
+import '../../shared/widgets/semantic_id.dart';
 import '../../shared/widgets/skeleton.dart';
+import '../../shared/widgets/sound_toggle.dart';
 import '../materials/domain/material_models.dart';
+import '../role/domain/user_role.dart';
 import '../virtual_lab/domain/experiment_mode.dart';
 import '../virtual_lab/widgets/mode_selector.dart';
 
 class HomeSummary {
-  const HomeSummary({this.pptCount, this.lkpdCount, this.bankCount});
+  const HomeSummary({this.pptCount, this.lkmCount, this.bankCount, this.role = UserRole.student});
 
   final int? pptCount;
-  final int? lkpdCount;
+  final int? lkmCount;
   final int? bankCount;
+  final UserRole role;
 
   String get materialsLine {
-    if (pptCount == null && lkpdCount == null) return 'PPT & LKPD';
-    return '${pptCount ?? 0} PPT · ${lkpdCount ?? 0} LKPD';
+    if (pptCount == null && lkmCount == null) return 'PPT & LKM';
+    return '${pptCount ?? 0} PPT · ${lkmCount ?? 0} LKM';
   }
 
-  String get questionsLine => bankCount == null ? 'Latihan soal' : '$bankCount bank soal';
+  String get questionsLine {
+    if (role.isTeacher) {
+      return bankCount == null
+          ? AppStrings.practiceTeacherLead
+          : '$bankCount bank soal · kunci & pembahasan';
+    }
+    return bankCount == null ? AppStrings.practiceStudentLead : '$bankCount bank soal';
+  }
 }
 
-Future<HomeSummary> loadHomeSummary(AppServices services) async {
+Future<HomeSummary> loadHomeSummary(
+  AppServices services, {
+  UserRole role = UserRole.student,
+}) async {
   int? ppt;
-  int? lkpd;
+  int? lkm;
   int? banks;
   try {
-    ppt = (await services.materials.load(MaterialKind.ppt)).items.length;
+    ppt = (await services.materials.load(MaterialKind.ppt)).entries.length;
   } catch (_) {}
   try {
-    lkpd = (await services.materials.load(MaterialKind.lkpd)).items.length;
+    lkm = (await services.materials.load(
+      MaterialKind.lkm,
+    )).entries.where((MaterialEntry entry) => entry.hasVariantFor(role)).length;
   } catch (_) {}
   try {
     banks = (await services.questions.load()).openableCount;
   } catch (_) {}
-  return HomeSummary(pptCount: ppt, lkpdCount: lkpd, bankCount: banks);
+  return HomeSummary(pptCount: ppt, lkmCount: lkm, bankCount: banks, role: role);
 }
 
 class HomeScreen extends StatelessWidget {
@@ -52,9 +71,11 @@ class HomeScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final AppServices services = AppScope.of(context);
+    final UserRole role = services.roleSession.role ?? UserRole.student;
     return Scaffold(
       body: AsyncContent<HomeSummary>(
-        load: () => loadHomeSummary(services),
+        key: ValueKey<UserRole>(role),
+        load: () => loadHomeSummary(services, role: role),
         skeleton: const Stack(
           children: <Widget>[
             Positioned.fill(child: OrganicBackground()),
@@ -75,9 +96,36 @@ class _HomeContent extends StatelessWidget {
 
   final HomeSummary summary;
 
+  Future<void> _confirmSwitch(BuildContext context) async {
+    final AppServices services = AppScope.read(context);
+    unawaited(services.sfx.play(SfxEvent.tap));
+    final bool? confirmed = await showDialog<bool>(
+      context: context,
+      builder: (BuildContext dialogContext) => AlertDialog(
+        title: const Text(AppStrings.switchRoleTitle),
+        content: const Text(AppStrings.switchRoleBody),
+        actions: <Widget>[
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: const Text(AppStrings.cancel),
+          ),
+          SemanticId(
+            Sid.confirmSwitchRole,
+            child: FilledButton(
+              onPressed: () => Navigator.of(dialogContext).pop(true),
+              child: const Text(AppStrings.switchRole),
+            ),
+          ),
+        ],
+      ),
+    );
+    if (confirmed == true) services.roleSession.leave();
+  }
+
   @override
   Widget build(BuildContext context) {
     final ShellActions actions = ShellActions.of(context);
+    final bool teacher = summary.role.isTeacher;
     return ConstrainedBox(
       constraints: const BoxConstraints(maxWidth: 720),
       child: Padding(
@@ -100,11 +148,39 @@ class _HomeContent extends StatelessWidget {
                 ),
               ],
             ),
-            const SizedBox(height: AppSpacing.xxl),
-            const Text('Halo! Siap eksplorasi bunyi?', style: AppText.pageTitle),
+            const SizedBox(height: AppSpacing.md),
+            Row(
+              children: <Widget>[
+                Expanded(
+                  child: Align(
+                    alignment: Alignment.centerLeft,
+                    child: SemanticId(Sid.roleBadge, child: _RoleBadge(role: summary.role)),
+                  ),
+                ),
+                const SoundToggle(),
+                SemanticId(
+                  Sid.switchRole,
+                  child: IconButton(
+                    tooltip: AppStrings.switchRole,
+                    constraints: const BoxConstraints(
+                      minWidth: AppSizes.touchMin,
+                      minHeight: AppSizes.touchMin,
+                    ),
+                    onPressed: () => _confirmSwitch(context),
+                    icon: const Icon(Icons.swap_horiz_rounded, color: AppColors.deep),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: AppSpacing.lg),
+            Text(
+              teacher ? 'Halo, Guru! Siap mendampingi kelas?' : 'Halo! Siap eksplorasi bunyi?',
+              style: AppText.pageTitle,
+            ),
             const SizedBox(height: AppSpacing.lg),
             AppCard(
               hero: true,
+              identifier: Sid.homeOpenLab,
               padding: const EdgeInsets.all(AppSpacing.xl),
               onTap: () => actions.openLab(),
               semanticLabel: 'Mulai Eksperimen. Jelajahi gelombang bunyi. Buka Virtual Lab.',
@@ -158,12 +234,14 @@ class _HomeContent extends StatelessWidget {
                 final bool stacked =
                     constraints.maxWidth < 420 && MediaQuery.textScalerOf(context).scale(1) > 1.3;
                 final Widget materials = _DestinationCard(
+                  identifier: Sid.homeMaterials,
                   icon: Icons.menu_book_rounded,
                   title: AppStrings.navMaterials,
                   description: summary.materialsLine,
                   onTap: () => actions.selectTab(kMaterialsTab),
                 );
                 final Widget questions = _DestinationCard(
+                  identifier: Sid.homePractice,
                   icon: Icons.quiz_rounded,
                   title: AppStrings.navQuestions,
                   description: summary.questionsLine,
@@ -198,14 +276,64 @@ class _HomeContent extends StatelessWidget {
   }
 }
 
+class _RoleBadge extends StatelessWidget {
+  const _RoleBadge({required this.role});
+
+  final UserRole role;
+
+  @override
+  Widget build(BuildContext context) {
+    final bool teacher = role.isTeacher;
+    final String label = teacher ? AppStrings.roleTeacherBadge : AppStrings.roleStudentBadge;
+    return Semantics(
+      label: label,
+      excludeSemantics: true,
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: AppColors.ice,
+          borderRadius: BorderRadius.circular(AppRadius.pill),
+          border: Border.all(color: AppColors.blue100),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.xs),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: <Widget>[
+              Icon(
+                teacher ? Icons.co_present_rounded : Icons.person_rounded,
+                size: AppSizes.iconSm,
+                color: AppColors.deep,
+              ),
+              const SizedBox(width: AppSpacing.xs),
+              Flexible(
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppText.caption.copyWith(
+                    color: AppColors.deep,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 class _DestinationCard extends StatelessWidget {
   const _DestinationCard({
+    required this.identifier,
     required this.icon,
     required this.title,
     required this.description,
     required this.onTap,
   });
 
+  final String identifier;
   final IconData icon;
   final String title;
   final String description;
@@ -214,6 +342,7 @@ class _DestinationCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return AppCard(
+      identifier: identifier,
       onTap: onTap,
       semanticLabel: '$title. $description',
       child: Column(

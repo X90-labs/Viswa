@@ -43,3 +43,6 @@ app.*.map.json
 /android/app/debug
 /android/app/profile
 /android/app/release
+
+# kode akses guru lokal untuk build rilis
+/dart_defines.local.json

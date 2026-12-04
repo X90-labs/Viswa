@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:app/core/data_validation.dart';
 import 'package:app/features/materials/domain/material_models.dart';
 import 'package:app/features/question_bank/domain/question_models.dart';
+import 'package:app/features/role/domain/user_role.dart';
 
 const String _questionDir = 'assets/questions';
 
@@ -112,11 +113,15 @@ void _checkQuestions(List<String> declared) {
   }
 }
 
-void _checkMaterials(MaterialKind kind, List<String> declared) {
-  final String path = 'assets/materials/${kind.wire}/manifest.json';
+void _checkMaterials(
+  MaterialKind kind,
+  String path,
+  List<String> declared, {
+  bool optional = false,
+}) {
   final File file = File(path);
   if (!file.existsSync()) {
-    _errors.add('$path tidak ditemukan');
+    if (!optional) _errors.add('$path tidak ditemukan');
     return;
   }
   if (!_covered(path, declared)) {
@@ -129,7 +134,19 @@ void _checkMaterials(MaterialKind kind, List<String> declared) {
       assetExists: (String asset) => File(asset).existsSync() && _covered(asset, declared),
       sourceName: path,
     );
-    stdout.writeln('  ${kind.label}: ${manifest.items.length} materi');
+    final String variants = kind.isRoleSpecific
+        ? ' (murid ${manifest.entries.where((MaterialEntry e) => e.hasVariantFor(UserRole.student)).length}, guru ${manifest.entries.where((MaterialEntry e) => e.hasVariantFor(UserRole.teacher)).length})'
+        : '';
+    stdout.writeln('  ${kind.label} [$path]: ${manifest.entries.length} materi$variants');
+    for (final MaterialEntry entry in manifest.entries) {
+      if (kind.isRoleSpecific) {
+        for (final UserRole role in UserRole.values) {
+          if (!entry.hasVariantFor(role)) {
+            _warnings.add('$path: ${entry.id} belum punya versi ${role.label.toLowerCase()}');
+          }
+        }
+      }
+    }
   } catch (error) {
     _report(path, error);
   }
@@ -147,9 +164,13 @@ void main() {
   for (final String required in <String>[
     'assets/images/logo.png',
     'assets/images/logo-unesa.png',
+    'assets/images/guru-viswa.png',
+    'assets/images/murid-viswa.png',
     for (final String scale in <String>['', '2.0x/', '3.0x/', '4.0x/']) ...<String>[
       'assets/brand/${scale}logo.png',
       'assets/brand/${scale}logo-unesa.png',
+      'assets/brand/${scale}avatar-guru.png',
+      'assets/brand/${scale}avatar-murid.png',
     ],
     'assets/fonts/PlusJakartaSans-Regular.ttf',
   ]) {
@@ -157,9 +178,14 @@ void main() {
   }
 
   stdout.writeln('Materi:');
-  for (final MaterialKind kind in MaterialKind.values) {
-    _checkMaterials(kind, declared);
-  }
+  _checkMaterials(MaterialKind.ppt, 'assets/materials/ppt/manifest.json', declared);
+  _checkMaterials(MaterialKind.lkm, 'assets/materials/lkm/manifest.json', declared);
+  _checkMaterials(
+    MaterialKind.lkm,
+    'assets/materials/lkpd/manifest.json',
+    declared,
+    optional: true,
+  );
   stdout.writeln('Bank soal:');
   _checkQuestions(declared);
 

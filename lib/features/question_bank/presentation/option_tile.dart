@@ -14,12 +14,14 @@ class OptionTile extends StatelessWidget {
     required this.text,
     required this.visual,
     required this.onTap,
+    this.identifier,
   });
 
   final String letter;
   final String text;
   final OptionVisual visual;
   final VoidCallback? onTap;
+  final String? identifier;
 
   Color get _background {
     switch (visual) {
@@ -109,6 +111,7 @@ class OptionTile extends StatelessWidget {
           visual == OptionVisual.correct ||
           visual == OptionVisual.wrong,
       enabled: onTap != null,
+      identifier: identifier,
       label: 'Pilihan $letter. $text${helper == null ? '' : '. $helper'}',
       excludeSemantics: true,
       onTap: onTap,

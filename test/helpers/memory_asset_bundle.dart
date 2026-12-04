@@ -192,3 +192,40 @@ Map<String, Object?> materialItem({
     'aspectRatio': ?aspectRatio,
   };
 }
+
+String lkmManifestJson({List<Map<String, Object?>> items = const <Map<String, Object?>>[]}) =>
+    jsonEncode(<String, Object?>{'schemaVersion': 2, 'type': 'lkm', 'items': items});
+
+Map<String, Object?> lkmItem({
+  String id = 'lkm-gelombang',
+  String title = 'LKM Gelombang',
+  int student = 2,
+  int teacher = 3,
+  double aspectRatio = 0.75,
+}) {
+  Map<String, Object?> variant(String role, int count) => <String, Object?>{
+    'pageCount': count,
+    'aspectRatio': aspectRatio,
+    'pages': <String>[
+      for (int i = 1; i <= count; i++)
+        'assets/materials/lkm/$id/$role/page-${i.toString().padLeft(3, '0')}.png',
+    ],
+  };
+  return <String, Object?>{
+    'id': id,
+    'title': title,
+    'description': 'Materi $title',
+    'variants': <String, Object?>{
+      if (student > 0) 'student': variant('student', student),
+      if (teacher > 0) 'teacher': variant('teacher', teacher),
+    },
+  };
+}
+
+Map<String, Object> lkmPages({String id = 'lkm-gelombang', int student = 2, int teacher = 3}) =>
+    <String, Object>{
+      for (int i = 1; i <= student; i++)
+        'assets/materials/lkm/$id/student/page-${i.toString().padLeft(3, '0')}.png': kTinyPng,
+      for (int i = 1; i <= teacher; i++)
+        'assets/materials/lkm/$id/teacher/page-${i.toString().padLeft(3, '0')}.png': kTinyPng,
+    };
